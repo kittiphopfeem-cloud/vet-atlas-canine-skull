@@ -766,7 +766,10 @@ export default function App() {
                                 {lang !== 'en' && <div className="lm-th">{lm.th}</div>}
                               </div>
                             </div>
-                            {!isEn && <p className="lm-desc">{lm.note}</p>}
+                            {lang !== 'en' && <p className="lm-desc">{lm.note}</p>}
+                            {lang !== 'th' && lm.noteEn && (
+                              <p className={isEn ? 'lm-desc' : 'lm-desc en-sub'}>{lm.noteEn}</p>
+                            )}
                           </div>
                         ))}
                       </div>

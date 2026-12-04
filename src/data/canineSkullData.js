@@ -40,10 +40,10 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่ประกอบเป็นหน้าผาก เพดานโพรงสมองส่วนหน้า (Calvaria) ผนังเบ้าตาด้านบน-ด้านใน และมีโพรงอากาศ Frontal sinus (แบ่งเป็น Medial & Lateral parts ที่มี Ectoturbinates 1–3 ยื่นเข้าไป)',
     landmarks: [
-      { en: 'Zygomatic process of frontal bone', th: 'ปุ่มยื่นด้านข้างของ Frontal', note: 'ยึดกับ Orbital ligament (ลากไปยัง Frontal process ของ Zygomatic bone) ปิดขอบเบ้าตาด้านข้าง' },
-      { en: 'Temporal line (Linea temporalis)', th: 'เส้นขมับ', note: 'ลากจาก External occipital protuberance มายัง Zygomatic process of frontal bone (ในพันธุ์หน้าสั้น Brachycephalic แทนที่ Sagittal crest)' },
-      { en: 'Frontal sinus (Medial & Lateral parts)', th: 'โพรงอากาศหน้าผาก', note: 'มี Ectoturbinates 1, 2, 3 อยู่ภายใน (เห็นชัดใน Sagittal Cut, Fig. 5-15)' },
-      { en: 'Supraorbital margin & Orbitotemporal crest', th: 'ขอบเบ้าตาบน & สันกั้นเบ้าตา-ขมับ', note: 'Popesko Fig. 172 #18 — แบ่งขอบเขตระหว่าง Orbit และ Temporal fossa' },
+      { en: 'Zygomatic process of frontal bone', th: 'ปุ่มยื่นด้านข้างของ Frontal', note: 'ยึดกับ Orbital ligament (ลากไปยัง Frontal process ของ Zygomatic bone) ปิดขอบเบ้าตาด้านข้าง', noteEn: 'Attaches to the orbital ligament, completing the lateral orbital margin in the dog.' },
+      { en: 'Temporal line (Linea temporalis)', th: 'เส้นขมับ', note: 'ลากจาก External occipital protuberance มายัง Zygomatic process of frontal bone (ในพันธุ์หน้าสั้น Brachycephalic แทนที่ Sagittal crest)', noteEn: 'Extends from the external occipital protuberance to the zygomatic process of the frontal bone; replaces the sagittal crest in brachycephalic breeds.' },
+      { en: 'Frontal sinus (Medial & Lateral parts)', th: 'โพรงอากาศหน้าผาก', note: 'มี Ectoturbinates 1, 2, 3 อยู่ภายใน (เห็นชัดใน Sagittal Cut, Fig. 5-15)', noteEn: 'Pneumatic cavity housing ectoturbinates 1–3 (best visualized in median sagittal section, Fig. 5-15).' },
+      { en: 'Supraorbital margin & Orbitotemporal crest', th: 'ขอบเบ้าตาบน & สันกั้นเบ้าตา-ขมับ', note: 'Popesko Fig. 172 #18 — แบ่งขอบเขตระหว่าง Orbit และ Temporal fossa', noteEn: 'Forms the dorsal orbital rim and separates the orbit from the temporal fossa (Popesko Fig. 172 #18).' },
     ],
     foramina: [
       { name: 'Ethmoidal foramina (Foramina ethmoidalia)', passes: 'Ethmoidal nerve (CN V1), external ethmoidal artery & vein' },
@@ -73,10 +73,10 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่ทรงโค้งประกอบเป็นเพดานและผนังข้างโพรงสมอง (Calvaria) ประกอบเป็น Temporal fossa (นูนโค้ง — จุดเกาะเริ่มต้นของกล้ามเนื้อ Temporalis) และด้านในช่วยสร้าง Tentorium osseum กั้นสมองใหญ่กับสมองน้อย',
     landmarks: [
-      { en: 'External sagittal crest (Crista sagittalis externa)', th: 'สันกลางกะโหลกด้านนอก', note: 'เกิดจาก Parietal + Interparietal bone จุดเกาะกล้ามเนื้อ Temporalis (ในพันธุ์หน้าสั้นอาจหายไปกลายเป็นคู่ Temporal lines)' },
-      { en: 'Temporal fossa (Fossa temporalis)', th: 'แอ่งขมับ (นูนโค้ง)', note: 'ขอบบน=Sagittal crest/Temporal line, ขอบหลัง=Nuchal crest, ขอบล่าง=Zygomatic process of temporal, ด้านหน้าเชื่อมต่อกับ Orbit' },
-      { en: 'Tentorium cerebelli osseum', th: 'แผ่นกระดูกกั้นสมองน้อย', note: 'เกิดจาก Parietal + Occipital ยื่นเข้ามาในโพรงสมอง แยก Cerebrum จาก Cerebellum (Fig. 5-15)' },
-      { en: 'Coronal & Lambdoid sutures', th: 'รอยประสาน Coronal & Lambdoid', note: 'Popesko Fig. 175 #11, #13 — เชื่อม Frontal (หน้า) และ Occipital (หลัง)' },
+      { en: 'External sagittal crest (Crista sagittalis externa)', th: 'สันกลางกะโหลกด้านนอก', note: 'เกิดจาก Parietal + Interparietal bone จุดเกาะกล้ามเนื้อ Temporalis (ในพันธุ์หน้าสั้นอาจหายไปกลายเป็นคู่ Temporal lines)', noteEn: 'Median dorsal ridge formed by the parietal and interparietal bones serving as origin for the temporalis muscle.' },
+      { en: 'Temporal fossa (Fossa temporalis)', th: 'แอ่งขมับ (นูนโค้ง)', note: 'ขอบบน=Sagittal crest/Temporal line, ขอบหลัง=Nuchal crest, ขอบล่าง=Zygomatic process of temporal, ด้านหน้าเชื่อมต่อกับ Orbit', noteEn: 'Convex lateral fossa bounded by the sagittal crest/temporal line, nuchal crest, and zygomatic process of the temporal bone; continuous rostrally with the orbit.' },
+      { en: 'Tentorium cerebelli osseum', th: 'แผ่นกระดูกกั้นสมองน้อย', note: 'เกิดจาก Parietal + Occipital ยื่นเข้ามาในโพรงสมอง แยก Cerebrum จาก Cerebellum (Fig. 5-15)', noteEn: 'Internal bony partition formed by the parietal and occipital bones separating the cerebrum from the cerebellum (Fig. 5-15).' },
+      { en: 'Coronal & Lambdoid sutures', th: 'รอยประสาน Coronal & Lambdoid', note: 'Popesko Fig. 175 #11, #13 — เชื่อม Frontal (หน้า) และ Occipital (หลัง)', noteEn: 'Cranial sutures uniting the parietal bone with the frontal bone rostrally and the occipital bone caudally (Popesko Fig. 175 #11, #13).' },
     ],
     foramina: [],
     articulations: ['Frontal', 'Occipital (Interparietal)', 'Temporal (Squamous)', 'Basisphenoid'],
@@ -104,11 +104,11 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกเดี่ยวท้ายกะโหลก เกิดจากการรวมตัวของ Exoccipitals (คู่), Supraoccipital (+ Interparietal) และ Basioccipital (ฐานกะโหลกส่วนท้าย 1/3) ล้อมรอบ Foramen magnum และต่อกับ Atlas (C1)',
     landmarks: [
-      { en: 'External occipital protuberance (Inion)', th: 'ปุ่มนูนท้ายทอยด้านนอก', note: 'อยู่ปลายท้ายสุดของ Sagittal crest ตรงรอยเชื่อม Interparietal กับ Occipital' },
-      { en: 'Nuchal crest (Crista nuchae)', th: 'สันท้ายทอย', note: 'สันขวางแบ่งพื้นผิวด้าน Dorsal กับ Caudal ของกะโหลก' },
-      { en: 'Occipital condyles & Dorsal/Ventral condyloid fossae', th: 'ปุ่มข้อต่อท้ายทอย & แอ่งบน/ล่าง', note: 'ต่อกับกระดูกคอข้อ 1 (Atlas) เกิด Atlanto-occipital joint' },
-      { en: 'Paracondylar (Jugular) process', th: 'ปุ่มยื่นข้างท้ายทอย', note: '⭐ ออกสอบ: จุดเกาะเริ่มต้นของกล้ามเนื้อ Digastricus! เชื่อมชิดด้าน Caudolateral ของ Tympanic bulla' },
-      { en: 'Basioccipital & Muscular tubercle', th: 'ฐานกระดูกท้ายทอย & ปุ่มเกาะกล้ามเนื้อคอ', note: 'Popesko Fig. 176 #8, #35 — ประกอบเป็นพื้น Caudal cranial fossa' },
+      { en: 'External occipital protuberance (Inion)', th: 'ปุ่มนูนท้ายทอยด้านนอก', note: 'อยู่ปลายท้ายสุดของ Sagittal crest ตรงรอยเชื่อม Interparietal กับ Occipital', noteEn: 'Median caudal projection at the caudal termination of the external sagittal crest.' },
+      { en: 'Nuchal crest (Crista nuchae)', th: 'สันท้ายทอย', note: 'สันขวางแบ่งพื้นผิวด้าน Dorsal กับ Caudal ของกะโหลก', noteEn: 'Transverse ridge marking the transition between the dorsal and caudal surfaces of the skull.' },
+      { en: 'Occipital condyles & Dorsal/Ventral condyloid fossae', th: 'ปุ่มข้อต่อท้ายทอย & แอ่งบน/ล่าง', note: 'ต่อกับกระดูกคอข้อ 1 (Atlas) เกิด Atlanto-occipital joint', noteEn: 'Paired articular condyles uniting with the atlas (C1) to form the atlanto-occipital joint.' },
+      { en: 'Paracondylar (Jugular) process', th: 'ปุ่มยื่นข้างท้ายทอย', note: '⭐ ออกสอบ: จุดเกาะเริ่มต้นของกล้ามเนื้อ Digastricus! เชื่อมชิดด้าน Caudolateral ของ Tympanic bulla', noteEn: 'Ventral projection of the occipital bone abutting the caudolateral tympanic bulla; serves as the origin of the digastricus muscle.' },
+      { en: 'Basioccipital & Muscular tubercle', th: 'ฐานกระดูกท้ายทอย & ปุ่มเกาะกล้ามเนื้อคอ', note: 'Popesko Fig. 176 #8, #35 — ประกอบเป็นพื้น Caudal cranial fossa', noteEn: 'Forms the caudal third of the basicranial axis and floor of the caudal cranial fossa (Popesko Fig. 176 #8, #35).' },
     ],
     foramina: [
       { name: 'Foramen magnum', passes: 'Medulla oblongata / Spinal cord, meninges, CN XI (spinal root), vertebral aa.' },
@@ -142,11 +142,11 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่ประกอบด้วย 3 ส่วนสำคัญ (⭐ ออกสอบบ่อยมาก):\n1) Squamous part: Zygomatic process + Mandibular fossa + Retroarticular process\n2) Tympanic part: Tympanic bulla (กระเปาะหูชั้นกลาง มีกระดูกหู Malleus-Incus-Stapes) + External acoustic meatus\n3) Petrous part: หูชั้นใน (Promontory, Cochlear & Vestibular windows) + Mastoid process (ส่วนเดียวของ Petrous ที่โผล่ออกด้านนอก!)',
     landmarks: [
-      { en: 'Zygomatic process & Mandibular fossa (TMJ)', th: 'แขนงโหนกแก้ม & เบ้าข้อต่อขากรรไกร', note: 'ต่อกับ Zygomatic bone และรับ Condylar process ของ Mandible เป็นข้อต่อ TMJ' },
-      { en: 'Retroarticular process', th: 'ปุ่มกันกรามหลุดด้านหลัง', note: 'ผนังด้านท้ายของ Mandibular fossa กันไม่ให้ Condyle หลุดไปด้านหลัง (หลังปุ่มนี้มี Retroarticular foramen!)' },
-      { en: 'Tympanic bulla & External acoustic meatus', th: 'กระเปาะหูชั้นกลาง & รูหูชั้นนอก', note: 'บรรจุหูชั้นกลางและกระดูกหู 3 ชิ้น (Malleus ติดแก้วหู → Incus → Stapes ติด Vestibular window)' },
-      { en: 'Petrous part: Promontory, Cochlear & Vestibular windows', th: 'ส่วนเพทรัส & หูชั้นใน (Fig. 5-8)', note: 'เมื่อเปิด Tympanic bulla จะเห็น Promontory ที่มี Cochlear window และมี Vestibular window อยู่ด้านบน' },
-      { en: 'Mastoid process', th: 'ปุ่มมาสตอยด์ (Petrous part)', note: '⭐ ออกสอบ: ส่วนเดียวของ Petrous temporal ที่โผล่ด้านนอก! จุดเกาะปลายกล้ามเนื้อ Cleidocephalicus, Sternocephalicus และ Splenius' },
+      { en: 'Zygomatic process & Mandibular fossa (TMJ)', th: 'แขนงโหนกแก้ม & เบ้าข้อต่อขากรรไกร', note: 'ต่อกับ Zygomatic bone และรับ Condylar process ของ Mandible เป็นข้อต่อ TMJ', noteEn: 'Forms the caudal zygomatic arch and articular socket receiving the mandibular condylar process.' },
+      { en: 'Retroarticular process', th: 'ปุ่มกันกรามหลุดด้านหลัง', note: 'ผนังด้านท้ายของ Mandibular fossa กันไม่ให้ Condyle หลุดไปด้านหลัง (หลังปุ่มนี้มี Retroarticular foramen!)', noteEn: 'Forms the caudal wall of the medial mandibular fossa, preventing caudal luxation of the temporomandibular joint.' },
+      { en: 'Tympanic bulla & External acoustic meatus', th: 'กระเปาะหูชั้นกลาง & รูหูชั้นนอก', note: 'บรรจุหูชั้นกลางและกระดูกหู 3 ชิ้น (Malleus ติดแก้วหู → Incus → Stapes ติด Vestibular window)', noteEn: 'Bulbous middle ear chamber enclosing the auditory ossicles (malleus, incus, stapes) and external ear canal opening.' },
+      { en: 'Petrous part: Promontory, Cochlear & Vestibular windows', th: 'ส่วนเพทรัส & หูชั้นใน (Fig. 5-8)', note: 'เมื่อเปิด Tympanic bulla จะเห็น Promontory ที่มี Cochlear window และมี Vestibular window อยู่ด้านบน', noteEn: 'Houses the inner ear labyrinth; removal of the bulla exposes the promontory containing the cochlear window and dorsal vestibular window (Fig. 5-8).' },
+      { en: 'Mastoid process', th: 'ปุ่มมาสตอยด์ (Petrous part)', note: '⭐ ออกสอบ: ส่วนเดียวของ Petrous temporal ที่โผล่ด้านนอก! จุดเกาะปลายกล้ามเนื้อ Cleidocephalicus, Sternocephalicus และ Splenius', noteEn: 'Sole exteriorly exposed portion of the petrous temporal bone; insertion site for the cleidocephalicus, sternocephalicus, and splenius muscles.' },
     ],
     foramina: [
       { name: 'Stylomastoid foramen', passes: 'Facial nerve (CN VII) — between the tympanic bulla and mastoid process' },
@@ -181,8 +181,8 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกเดี่ยวในแกนฐานกะโหลก (Basicranial axis) เชื่อมกับ Basioccipital (ท้าย) และ Presphenoid + Pterygoid (หน้า) ด้านบนมี Sella turcica (Hypophyseal fossa & Dorsum sellae) รองรับต่อมใต้สมอง และเป็นทางผ่านของ Oval foramen, Round foramen และ Alar canal',
     landmarks: [
-      { en: 'Sella turcica (Hypophyseal fossa & Dorsum sellae)', th: 'แอ่งรองรับต่อมใต้สมอง & สันท้ายแอ่ง', note: 'อยู่ใน Middle cranial fossa รองรับ Pituitary gland (Hypophysis) (Fig. 5-14)' },
-      { en: 'Alar canal (Rostral & Caudal alar foramina)', th: 'ช่อง Alar canal', note: '⭐ ออกสอบ: ช่องสั้นๆ ใน Basisphenoid — Maxillary artery วิ่งผ่านตลอดความยาว ส่วน CN V2 เข้าทาง Round foramen แล้วออกทาง Rostral alar foramen!' },
+      { en: 'Sella turcica (Hypophyseal fossa & Dorsum sellae)', th: 'แอ่งรองรับต่อมใต้สมอง & สันท้ายแอ่ง', note: 'อยู่ใน Middle cranial fossa รองรับ Pituitary gland (Hypophysis) (Fig. 5-14)', noteEn: 'Shallow dorsal depression on the basisphenoid within the middle cranial fossa housing the pituitary gland (Fig. 5-14).' },
+      { en: 'Alar canal (Rostral & Caudal alar foramina)', th: 'ช่อง Alar canal', note: '⭐ ออกสอบ: ช่องสั้นๆ ใน Basisphenoid — Maxillary artery วิ่งผ่านตลอดความยาว ส่วน CN V2 เข้าทาง Round foramen แล้วออกทาง Rostral alar foramen!', noteEn: 'Short canal piercing the basisphenoid; traversed throughout by the maxillary artery and rostrally by the maxillary nerve (CN V2 from round foramen).' },
     ],
     foramina: [
       { name: 'Round foramen (Foramen rotundum)', passes: 'Maxillary nerve (CN V2) passing from the middle cranial fossa into the alar canal' },
@@ -215,8 +215,8 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกฐานกะโหลกส่วนหน้า เชื่อมกับ Basisphenoid + Pterygoid (ท้าย), Perpendicular palatine (ข้าง), และ Vomer + Ethmoid (หน้า) ปีกกระดูก (Orbital wings) มีช่อง Optic canal ให้เส้นประสาทตา CN II ลอดผ่าน',
     landmarks: [
-      { en: 'Orbital wings & Optic canal', th: 'ปีกเบ้าตา & ช่องประสาทตา', note: 'Optic nerve (CN II) ลอดผ่าน และด้านในมี Sulcus chiasmatis (Fig. 5-14)' },
-      { en: 'Orbital fissure (junction with Basisphenoid)', th: 'รอยแยกเบ้าตา', note: 'เกิดตรงรอยต่อ Presphenoid–Basisphenoid เป็นทางออกของ CN III, IV, VI และ V1 (Ophthalmic)' },
+      { en: 'Orbital wings & Optic canal', th: 'ปีกเบ้าตา & ช่องประสาทตา', note: 'Optic nerve (CN II) ลอดผ่าน และด้านในมี Sulcus chiasmatis (Fig. 5-14)', noteEn: 'Paired orbital wings transmitting the optic nerves (CN II), bordered internally by the sulcus chiasmatis (Fig. 5-14).' },
+      { en: 'Orbital fissure (junction with Basisphenoid)', th: 'รอยแยกเบ้าตา', note: 'เกิดตรงรอยต่อ Presphenoid–Basisphenoid เป็นทางออกของ CN III, IV, VI และ V1 (Ophthalmic)', noteEn: 'Opening at the presphenoid–basisphenoid articulation transmitting CN III, IV, VI, and the ophthalmic nerve (CN V1).' },
     ],
     foramina: [
       { name: 'Optic canal (Canalis opticus)', passes: 'Optic nerve (CN II) & internal ophthalmic artery' },
@@ -247,8 +247,8 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกบอบบางกั้นระหว่างโพรงสมองกับโพรงจมูกด้วยแผ่น Cribriform plate ที่มีรูพรุนให้ Olfactory nerves (CN I) ผ่าน และแผ่เป็นแผ่นม้วน Endoturbinates I–IV (ในโพรงจมูก) กับ Ectoturbinates 1–3 (ใน Frontal sinus) (Fig. 5-15)',
     landmarks: [
-      { en: 'Cribriform plate (Lamina cribrosa)', th: 'แผ่นพรุนเอทมอยด์', note: 'ผนังหน้าสุดของ Rostral cranial fossa มีรูพรุนให้ CN I ลอดผ่าน (มองทะลุจาก Foramen magnum เข้ามาเห็นได้!)' },
-      { en: 'Endoturbinates I–IV & Ectoturbinates 1–3', th: 'แผ่นม้วนรับกลิ่น (Turbinates)', note: 'Endoturbinate I = Dorsal nasal concha; II–IV อยู่ในโพรงจมูก; Ectoturbinates 1–3 ยื่นเข้า Frontal sinus' },
+      { en: 'Cribriform plate (Lamina cribrosa)', th: 'แผ่นพรุนเอทมอยด์', note: 'ผนังหน้าสุดของ Rostral cranial fossa มีรูพรุนให้ CN I ลอดผ่าน (มองทะลุจาก Foramen magnum เข้ามาเห็นได้!)', noteEn: 'Perforated rostral wall of the rostral cranial fossa transmitting olfactory nerves (CN I); visible caudally through the foramen magnum.' },
+      { en: 'Endoturbinates I–IV & Ectoturbinates 1–3', th: 'แผ่นม้วนรับกลิ่น (Turbinates)', note: 'Endoturbinate I = Dorsal nasal concha; II–IV อยู่ในโพรงจมูก; Ectoturbinates 1–3 ยื่นเข้า Frontal sinus', noteEn: 'Delicate ossified nasal scrolls; endoturbinates occupy the nasal cavity while ectoturbinates 1–3 project into the frontal sinus (Fig. 5-15).' },
       { en: 'Ventral nasal concha & Maxillary recess', th: 'แผ่นม้วนจมูกล่าง & แอ่ง Maxillary recess', note: 'Popesko Fig. 174 #10\', #11 — เปิดเชื่อมกันทาง Nasomaxillary aperture' },
     ],
     foramina: [
@@ -279,8 +279,8 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่ยาวประกอบเป็นสันจมูก (หลังคาโพรงจมูก) เชื่อมกันตรงกลางด้วย Internasal suture และประกอบเป็นขอบบนของช่องเปิดจมูก (Nasal aperture)',
     landmarks: [
-      { en: 'Nasal aperture (Apertura nasi ossea)', th: 'ช่องเปิดโพรงจมูกส่วนกระดูก', note: 'ล้อมรอบด้วย Nasal + Incisive bone (พันธุ์หน้าสั้นเป็นวงกลม, พันธุ์หน้ายาวเป็นวงรี)' },
-      { en: 'Internasal suture & Nasion', th: 'รอยประสานกลางจมูก & จุดดั้งจมูก', note: 'Popesko Fig. 175 #20' },
+      { en: 'Nasal aperture (Apertura nasi ossea)', th: 'ช่องเปิดโพรงจมูกส่วนกระดูก', note: 'ล้อมรอบด้วย Nasal + Incisive bone (พันธุ์หน้าสั้นเป็นวงกลม, พันธุ์หน้ายาวเป็นวงรี)', noteEn: 'Rostral bony nasal opening bounded by the nasal and incisive bones; circular in brachycephalic and oval in dolichocephalic breeds.' },
+      { en: 'Internasal suture & Nasion', th: 'รอยประสานกลางจมูก & จุดดั้งจมูก', note: 'Popesko Fig. 175 #20', noteEn: 'Midline suture uniting the paired nasal bones (Popesko Fig. 175 #20).' },
     ],
     foramina: [],
     articulations: ['Frontal', 'Maxilla', 'Incisive', 'Ethmoid'],
@@ -308,9 +308,9 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่ปลายจมูกสุด รองรับฟันตัดบน 3 ซี่ต่อข้าง (รากเดียวทุกซี่) มีแขนง Nasal process ยาวยื่นขึ้นเชื่อม Maxilla–Nasal และล้อมรอบช่อง Palatine fissure ที่เพดานปากด้านหน้า',
     landmarks: [
-      { en: 'Nasal process of incisive bone', th: 'แขนงจมูกของ Incisive', note: 'ยื่นยาวไปทาง Caudodorsal แทรกระหว่าง Nasal กับ Maxilla' },
-      { en: 'Palatine fissure (Fissura palatina)', th: 'ช่องเปิดเพดานปากด้านหน้า', note: 'ช่องคู่ซ้าย-ขวาตรงเพดานปากระหว่างฟันเขี้ยว (Fig. 5-5)' },
-      { en: 'Interincisive canal (Canalis interincisivus)', th: 'ช่องระหว่างฟันตัดคู่กลาง', note: 'Popesko Fig. 175 #23 & Fig. 176 #34 — ช่องเล็กตรงแนวกลางหลัง I1' },
+      { en: 'Nasal process of incisive bone', th: 'แขนงจมูกของ Incisive', note: 'ยื่นยาวไปทาง Caudodorsal แทรกระหว่าง Nasal กับ Maxilla', noteEn: 'Elongated caudodorsal process articulating between the nasal bone and maxilla.' },
+      { en: 'Palatine fissure (Fissura palatina)', th: 'ช่องเปิดเพดานปากด้านหน้า', note: 'ช่องคู่ซ้าย-ขวาตรงเพดานปากระหว่างฟันเขี้ยว (Fig. 5-5)', noteEn: 'Paired openings in the rostral hard palate situated between the upper canine teeth (Fig. 5-5).' },
+      { en: 'Interincisive canal (Canalis interincisivus)', th: 'ช่องระหว่างฟันตัดคู่กลาง', note: 'Popesko Fig. 175 #23 & Fig. 176 #34 — ช่องเล็กตรงแนวกลางหลัง I1', noteEn: 'Small median opening located immediately caudal to the central upper incisors (Popesko Fig. 176 #34).' },
     ],
     foramina: [
       { name: 'Palatine fissure', passes: 'Nasopalatine duct (to vomeronasal organ) and septal branch of the major palatine artery' },
@@ -341,10 +341,10 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกใบหน้าใหญ่ที่สุด รองรับฟันเขี้ยวบนและฟันกรามบนทั้งหมด (C1, P1 = 1 ราก | P2, P3 = 2 ราก | P4, M1, M2 = 3 ราก!) ประกอบเป็นเพดานปากแข็ง 2/3 ด้านหน้า และมีท่อ Infraorbital canal ทะลุจาก Maxillary foramen ออกทาง Infraorbital foramen เหนือฟัน P3',
     landmarks: [
-      { en: 'Infraorbital foramen', th: 'รูเปิดใต้เบ้าตา (เหนือฟัน P3)', note: '⭐ ออกสอบ: ปากทางออกด้านหน้าของ Infraorbital canal (จุดฉีดยาชา CN V2!)' },
-      { en: 'Maxillary foramen & Alveolar canals', th: 'รูทางเข้า Infraorbital canal & รูรากฟัน', note: 'อยู่ด้าน Rostrolateral ใน Pterygopalatine fossa; ด้านหลังมีรู Alveolar canals เลี้ยงราก M1, M2 และรากหลัง P4' },
-      { en: 'Alveolar juga (Juga alveolaria)', th: 'สันนูนแนวรากฟันบน', note: 'แนวกระดูกนูนด้านข้างที่เกิดจากรากฟันเขี้ยวและฟันกรามบน (Fig. 5-4)' },
-      { en: 'Palatine process & Palatine sulcus', th: 'แผ่นเพดานแข็ง & ร่องหลอดเลือดเพดาน', note: 'ร่อง Palatine sulcus วิ่งจาก Major palatine foramen ไปด้านหน้า' },
+      { en: 'Infraorbital foramen', th: 'รูเปิดใต้เบ้าตา (เหนือฟัน P3)', note: '⭐ ออกสอบ: ปากทางออกด้านหน้าของ Infraorbital canal (จุดฉีดยาชา CN V2!)', noteEn: 'Rostral exit of the infraorbital canal located dorsal to the third premolar (P3); key site for infraorbital nerve block (CN V2).' },
+      { en: 'Maxillary foramen & Alveolar canals', th: 'รูทางเข้า Infraorbital canal & รูรากฟัน', note: 'อยู่ด้าน Rostrolateral ใน Pterygopalatine fossa; ด้านหลังมีรู Alveolar canals เลี้ยงราก M1, M2 และรากหลัง P4', noteEn: 'Caudal entrance to the infraorbital canal in the pterygopalatine fossa; small caudal alveolar canals supply M1, M2, and P4 roots.' },
+      { en: 'Alveolar juga (Juga alveolaria)', th: 'สันนูนแนวรากฟันบน', note: 'แนวกระดูกนูนด้านข้างที่เกิดจากรากฟันเขี้ยวและฟันกรามบน (Fig. 5-4)', noteEn: 'Lateral bony prominences overlying the roots of the canine and maxillary cheek teeth (Fig. 5-4).' },
+      { en: 'Palatine process & Palatine sulcus', th: 'แผ่นเพดานแข็ง & ร่องหลอดเลือดเพดาน', note: 'ร่อง Palatine sulcus วิ่งจาก Major palatine foramen ไปด้านหน้า', noteEn: 'Forms the rostral two-thirds of the hard palate; grooved longitudinally by the palatine sulcus carrying major palatine vessels.' },
     ],
     foramina: [
       { name: 'Infraorbital foramen', passes: 'Infraorbital nerve (CN V2), infraorbital artery, and vein (dorsal to P3)' },
@@ -376,7 +376,7 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่ขนาดเล็กบริเวณขอบเบ้าตาด้านหน้า-ด้านใน อยู่เหนือ Maxillary foramen มีแอ่งตื้น Fossa for the lacrimal sac ต่อเนื่องเป็นท่อ Nasolacrimal canal ระบายน้ำตาสู่โพรงจมูก',
     landmarks: [
-      { en: 'Fossa for the lacrimal sac', th: 'แอ่งถุงน้ำตา', note: 'อยู่เหนือ Maxillary foramen ต่อเนื่องไปด้านหน้าเป็น Nasolacrimal canal' },
+      { en: 'Fossa for the lacrimal sac', th: 'แอ่งถุงน้ำตา', note: 'อยู่เหนือ Maxillary foramen ต่อเนื่องไปด้านหน้าเป็น Nasolacrimal canal', noteEn: 'Shallow depression dorsal to the maxillary foramen continuing rostrally as the nasolacrimal canal.' },
     ],
     foramina: [
       { name: 'Lacrimal foramen / Nasolacrimal canal', passes: 'Nasolacrimal duct' },
@@ -406,9 +406,9 @@ export const SKULL_BONES = {
     summaryTh:
       'ประกอบเป็นขอบเบ้าตาด้านล่างและส่วนกลางของ Zygomatic arch (ร่วมกับ Zygomatic process ของ Maxilla และ Temporal) เป็นจุดเกาะเริ่มต้นของกล้ามเนื้อ Masseter และมีปุ่ม Frontal process ยึด Orbital ligament',
     landmarks: [
-      { en: 'Zygomatic arch (Arcus zygomaticus)', th: 'โค้งโหนกแก้ม', note: '⭐ ออกสอบ: เกิดจาก 3 ชิ้น = Zygomatic process of maxilla + Zygomatic bone + Zygomatic process of temporal (จุดเกาะ Masseter m.)' },
-      { en: 'Frontal process of zygomatic bone', th: 'ปุ่มชี้ขึ้นด้านข้างเบ้าตา', note: 'ยึด Orbital ligament ขึ้นไปยัง Zygomatic process of frontal bone (ปิดขอบเบ้าตาด้านข้าง)' },
-      { en: 'Temporal process of zygomatic bone', th: 'แขนงยื่นไปด้านท้าย', note: 'Popesko Fig. 172 #11 — เชื่อมกับ Zygomatic process of temporal bone' },
+      { en: 'Zygomatic arch (Arcus zygomaticus)', th: 'โค้งโหนกแก้ม', note: '⭐ ออกสอบ: เกิดจาก 3 ชิ้น = Zygomatic process of maxilla + Zygomatic bone + Zygomatic process of temporal (จุดเกาะ Masseter m.)', noteEn: 'Formed by the zygomatic process of the maxilla, zygomatic bone, and zygomatic process of the temporal bone; origin of the masseter muscle.' },
+      { en: 'Frontal process of zygomatic bone', th: 'ปุ่มชี้ขึ้นด้านข้างเบ้าตา', note: 'ยึด Orbital ligament ขึ้นไปยัง Zygomatic process of frontal bone (ปิดขอบเบ้าตาด้านข้าง)', noteEn: 'Dorsal projection attaching to the orbital ligament, bridging the incomplete lateral orbital rim.' },
+      { en: 'Temporal process of zygomatic bone', th: 'แขนงยื่นไปด้านท้าย', note: 'Popesko Fig. 172 #11 — เชื่อมกับ Zygomatic process of temporal bone', noteEn: 'Caudal projection articulating with the zygomatic process of the temporal bone (Popesko Fig. 172 #11).' },
     ],
     foramina: [],
     articulations: ['Maxilla', 'Lacrimal', 'Temporal'],
@@ -436,9 +436,9 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกคู่แบ่งเป็น Horizontal lamina (เพดานปากแข็งส่วนท้าย 1/3 มี Major & Minor palatine foramina) และ Perpendicular lamina (ผนังด้านในของ Pterygopalatine fossa & ช่อง Choanae มี Sphenopalatine & Caudal palatine foramina)',
     landmarks: [
-      { en: 'Horizontal lamina & Caudal nasal spine', th: 'แผ่นเพดานแนวนอน & เดือยท้ายเพดาน', note: 'ประกอบเป็น 1/3 ท้ายของ Hard palate ล้อมขอบหน้าของช่อง Choanae' },
-      { en: 'Perpendicular lamina', th: 'แผ่นผนังตั้งฉาก', note: 'ผนังด้านในของ Pterygopalatine fossa มีรูคู่ Sphenopalatine (บน) และ Caudal palatine (ล่าง)' },
-      { en: 'Choanae', th: 'ช่องเปิดหลังโพรงจมูกสู่คอหอย', note: 'อยู่ปลายท้ายของเพดานแข็ง แบ่งซ้าย-ขวาด้วยกระดูก Vomer (Fig. 5-7)' },
+      { en: 'Horizontal lamina & Caudal nasal spine', th: 'แผ่นเพดานแนวนอน & เดือยท้ายเพดาน', note: 'ประกอบเป็น 1/3 ท้ายของ Hard palate ล้อมขอบหน้าของช่อง Choanae', noteEn: 'Forms the caudal third of the hard palate bordering the choanae rostrally.' },
+      { en: 'Perpendicular lamina', th: 'แผ่นผนังตั้งฉาก', note: 'ผนังด้านในของ Pterygopalatine fossa มีรูคู่ Sphenopalatine (บน) และ Caudal palatine (ล่าง)', noteEn: 'Forms the medial wall of the pterygopalatine fossa and lateral wall of the choanae.' },
+      { en: 'Choanae', th: 'ช่องเปิดหลังโพรงจมูกสู่คอหอย', note: 'อยู่ปลายท้ายของเพดานแข็ง แบ่งซ้าย-ขวาด้วยกระดูก Vomer (Fig. 5-7)', noteEn: 'Paired caudal openings connecting the right and left nasal cavities to the nasopharynx, separated by the vomer (Fig. 5-7).' },
     ],
     foramina: [
       { name: 'Sphenopalatine foramen', passes: 'Sphenopalatine artery and vein, and caudal nasal nerve (dorsal to caudal palatine foramen)' },
@@ -470,8 +470,8 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกแผ่นเล็กประกบข้างช่อง Choanae และส่วนท้ายของ Pterygopalatine fossa ปลายล่างมีขอเกี่ยว Hamulus เป็นรอกคล้องเอ็นกล้ามเนื้อ Tensor veli palatini',
     landmarks: [
-      { en: 'Hamulus of pterygoid bone', th: 'ขอเกี่ยว Hamulus', note: 'รอกคล้องเอ็นกล้ามเนื้อ Tensor veli palatini (Fig. 5-5)' },
-      { en: 'Pterygoid canal (Rostral & Caudal openings)', th: 'ช่อง Pterygoid canal', note: 'ทางผ่านของ Nerve of the pterygoid canal (Fig. 5-4, 5-5)' },
+      { en: 'Hamulus of pterygoid bone', th: 'ขอเกี่ยว Hamulus', note: 'รอกคล้องเอ็นกล้ามเนื้อ Tensor veli palatini (Fig. 5-5)', noteEn: 'Ventral hooked process serving as a trochlea (pulley) for the tendon of the tensor veli palatini muscle (Fig. 5-5).' },
+      { en: 'Pterygoid canal (Rostral & Caudal openings)', th: 'ช่อง Pterygoid canal', note: 'ทางผ่านของ Nerve of the pterygoid canal (Fig. 5-4, 5-5)', noteEn: 'Small canal transmitting the nerve of the pterygoid canal (Figs. 5-4, 5-5).' },
     ],
     foramina: [],
     articulations: ['Palatine', 'Presphenoid', 'Basisphenoid'],
@@ -499,7 +499,7 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกเดี่ยวแนวกลางพื้นโพรงจมูก รองรับผนังกั้นจมูก (Nasal septum) และแบ่งช่อง Choanae ออกเป็นซ้าย-ขวาตรงปลายท้ายของเพดานแข็ง',
     landmarks: [
-      { en: 'Septal groove (Sulcus septalis)', th: 'ร่องรองรับผนังกั้นจมูก', note: 'รองรับ Cartilaginous nasal septum และแบ่งช่อง Choanae (Fig. 5-5)' },
+      { en: 'Septal groove (Sulcus septalis)', th: 'ร่องรองรับผนังกั้นจมูก', note: 'รองรับ Cartilaginous nasal septum และแบ่งช่อง Choanae (Fig. 5-5)', noteEn: 'U-shaped dorsal groove supporting the cartilaginous nasal septum and dividing the choanae (Fig. 5-5).' },
     ],
     foramina: [],
     articulations: ['Incisive', 'Maxilla', 'Palatine', 'Ethmoid', 'Presphenoid'],
@@ -527,12 +527,12 @@ export const SKULL_BONES = {
     summaryTh:
       'กระดูกขากรรไกรล่างคู่ซ้าย-ขวา เชื่อมกันด้านหน้าด้วย Intermandibular articulation (Symphysis) แบ่งเป็นส่วน Body (แนวนอน มี 3 Mental foramina) และ Ramus (แนวตั้ง มี Masseteric fossa, Coronoid, Condylar, Angular processes และ Mandibular foramen ด้านใน)',
     landmarks: [
-      { en: 'Coronoid process', th: 'ปุ่มโคโรนอยด์ (ครึ่งบนของ Ramus)', note: 'ด้านในมีแอ่งตื้นสำหรับเกาะปลายกล้ามเนื้อ Temporalis' },
-      { en: 'Masseteric fossa', th: 'แอ่งสามเหลี่ยมด้านข้าง Ramus', note: 'จุดเกาะปลายของกล้ามเนื้อ Masseter' },
-      { en: 'Mandibular notch', th: 'รอยเว้ารูปตัวยูระหว่าง Coronoid & Condylar', note: '⭐ ออกสอบ: แขนงสั่งการของ Mandibular nerve (Masseteric n.) พาดข้ามรอยเว้านี้ไปเลี้ยงกล้ามเนื้อ Masseter!' },
-      { en: 'Condylar process (Head & Neck)', th: 'หัวข้อต่อขากรรไกรล่าง (TMJ)', note: 'ต่อกับ Mandibular fossa ของ Temporal bone เกิดเป็น Temporomandibular joint' },
-      { en: 'Angular process', th: 'ปุ่มขอเกี่ยวมุมขากรรไกรล่าง', note: '⭐ ออกสอบ: จุดเกาะ Pterygoid mm. (ด้าน Medial) และ Masseter m. (ด้าน Lateral)!' },
-      { en: 'Mandibular foramen → Mandibular canal → 3 Mental foramina', th: 'รูด้านใน → ท่อขากรรไกร → 3 รูคาง', note: 'ทางผ่าน Inferior alveolar a./v./n. แล้วออกทาง Rostral, Middle, Caudal mental foramina' },
+      { en: 'Coronoid process', th: 'ปุ่มโคโรนอยด์ (ครึ่งบนของ Ramus)', note: 'ด้านในมีแอ่งตื้นสำหรับเกาะปลายกล้ามเนื้อ Temporalis', noteEn: 'Dorsal half of the mandibular ramus bearing a shallow medial depression for insertion of the temporalis muscle.' },
+      { en: 'Masseteric fossa', th: 'แอ่งสามเหลี่ยมด้านข้าง Ramus', note: 'จุดเกาะปลายของกล้ามเนื้อ Masseter', noteEn: 'Triangular lateral depression on the mandibular ramus serving for insertion of the masseter muscle.' },
+      { en: 'Mandibular notch', th: 'รอยเว้ารูปตัวยูระหว่าง Coronoid & Condylar', note: '⭐ ออกสอบ: แขนงสั่งการของ Mandibular nerve (Masseteric n.) พาดข้ามรอยเว้านี้ไปเลี้ยงกล้ามเนื้อ Masseter!', noteEn: 'U-shaped depression between the coronoid and condylar processes crossed by motor branches of the mandibular nerve to the masseter muscle.' },
+      { en: 'Condylar process (Head & Neck)', th: 'หัวข้อต่อขากรรไกรล่าง (TMJ)', note: 'ต่อกับ Mandibular fossa ของ Temporal bone เกิดเป็น Temporomandibular joint', noteEn: 'Transverse articular process uniting with the mandibular fossa of the temporal bone to form the TMJ.' },
+      { en: 'Angular process', th: 'ปุ่มขอเกี่ยวมุมขากรรไกรล่าง', note: '⭐ ออกสอบ: จุดเกาะ Pterygoid mm. (ด้าน Medial) และ Masseter m. (ด้าน Lateral)!', noteEn: 'Hooked caudoventral eminence serving for attachment of the pterygoid muscles medially and the masseter muscle laterally.' },
+      { en: 'Mandibular foramen → Mandibular canal → 3 Mental foramina', th: 'รูด้านใน → ท่อขากรรไกร → 3 รูคาง', note: 'ทางผ่าน Inferior alveolar a./v./n. แล้วออกทาง Rostral, Middle, Caudal mental foramina', noteEn: 'Conducts the inferior alveolar artery, vein, and nerve through the mandible, emerging rostrally via three mental foramina.' },
     ],
     foramina: [
       { name: 'Mandibular foramen (Medial ramus)', passes: 'Inferior alveolar nerve (CN V3), artery, and vein (entering the mandibular canal)' },
@@ -563,10 +563,10 @@ export const SKULL_BONES = {
     summaryTh:
       'สูตรฟันถาวร 42 ซี่: 2 × (I 3/3, C 1/1, P 4/4, M 2/3) ขึ้นครบเมื่ออายุ 6–7 เดือน (P1 และฟันกราม M ทุกซี่ไม่มีฟันน้ำนมนำมาก่อน!)\nสูตรฟันน้ำนม 28 ซี่: 2 × (i 3/3, c 1/1, p 3/3) ขึ้นช่วงอายุ 4–8 สัปดาห์\nฟันตัดฉีกเนื้อ (Sectorial / Carnassial teeth): **Upper P4** (3 ราก) ขบเฉือนกับ **Lower M1** (2 ราก)',
     landmarks: [
-      { en: 'Upper Tooth Roots (Miller’s p.219)', th: 'จำนวนรากฟันบน (⭐ ออกสอบทุกปี)', note: '1 ราก: I1–I3, C1, P1 | 2 ราก: P2, P3 | 3 ราก: P4 (Carnassial), M1, M2' },
-      { en: 'Lower Tooth Roots (Miller’s p.217)', th: 'จำนวนรากฟันล่าง (⭐ ออกสอบทุกปี)', note: '1 ราก: I1–I3, C1, P1, M3 | 2 ราก: P2, P3, P4, M1 (Carnassial), M2' },
-      { en: 'Premolar carrying space', th: 'ช่องว่างฟันกรามน้อย (P1–P3)', note: 'ฟัน P1–P3 บน-ล่างไม่สบกันเวลาหุบปาก ใช้คาบเหยื่อ/สิ่งของ' },
-      { en: 'Tooth Surfaces (Directional Terms)', th: 'ชื่อด้านของฟัน', note: 'ด้านนอก=Vestibular | ด้านใน=Lingual (ล่าง) / Palatine (บน) | ชิดแนวกลาง=Mesial | ด้านไกล=Distal | ด้านสบ=Occlusal' },
+      { en: 'Upper Tooth Roots (Miller’s p.219)', th: 'จำนวนรากฟันบน (⭐ ออกสอบทุกปี)', note: '1 ราก: I1–I3, C1, P1 | 2 ราก: P2, P3 | 3 ราก: P4 (Carnassial), M1, M2', noteEn: '1 root: I1–I3, C1, P1 | 2 roots: P2, P3 | 3 roots: P4 (carnassial), M1, M2.' },
+      { en: 'Lower Tooth Roots (Miller’s p.217)', th: 'จำนวนรากฟันล่าง (⭐ ออกสอบทุกปี)', note: '1 ราก: I1–I3, C1, P1, M3 | 2 ราก: P2, P3, P4, M1 (Carnassial), M2', noteEn: '1 root: I1–I3, C1, P1, M3 | 2 roots: P2, P3, P4, M1 (carnassial), M2.' },
+      { en: 'Premolar carrying space', th: 'ช่องว่างฟันกรามน้อย (P1–P3)', note: 'ฟัน P1–P3 บน-ล่างไม่สบกันเวลาหุบปาก ใช้คาบเหยื่อ/สิ่งของ', noteEn: 'Gap formed because the first three premolars do not occlude during normal jaw closure.' },
+      { en: 'Tooth Surfaces (Directional Terms)', th: 'ชื่อด้านของฟัน', note: 'ด้านนอก=Vestibular | ด้านใน=Lingual (ล่าง) / Palatine (บน) | ชิดแนวกลาง=Mesial | ด้านไกล=Distal | ด้านสบ=Occlusal', noteEn: 'Outer = Vestibular | Inner = Lingual (lower) / Palatine (upper) | Toward I1 = Mesial | Away from I1 = Distal | Masticating = Occlusal.' },
     ],
     foramina: [],
     articulations: ['Incisive (Gomphosis)', 'Maxilla (Gomphosis)', 'Mandible (Gomphosis)'],
@@ -594,9 +594,9 @@ export const SKULL_BONES = {
     summaryTh:
       'ชุดกระดูกแขวนโคนลิ้นและกล่องเสียงจาก Mastoid process ไปยัง Thyroid cartilage ประกอบด้วย Tympanohyoid cartilage + กระดูก 5 ชิ้นเรียงจากบนลงล่าง: Stylohyoid → Epihyoid → Ceratohyoid → Basihyoid (เดี่ยวชิ้นเดียว!) → Thyrohyoid',
     landmarks: [
-      { en: 'Tympanohyoid cartilage → Stylohyoid → Epihyoid → Ceratohyoid', th: 'โซ่กระดูกคู่ด้านข้าง', note: 'ทั้งหมดเป็นกระดูกคู่ (Paired) แขวนลงมาจากฐานกระดูก Temporal' },
-      { en: 'Basihyoid (Unpaired)', th: 'กระดูก Basihyoid (ชิ้นเดี่ยว)', note: '⭐ ออกสอบ: ชิ้นเดียวที่เป็น Unpaired เชื่อมฝั่งซ้าย-ขวาที่โคนลิ้น!' },
-      { en: 'Thyrohyoid', th: 'กระดูก Thyrohyoid', note: 'ยื่นไปด้านท้ายเชื่อมต่อกับ Thyroid lamina ของกล่องเสียง (Fig. 5-13)' },
+      { en: 'Tympanohyoid cartilage → Stylohyoid → Epihyoid → Ceratohyoid', th: 'โซ่กระดูกคู่ด้านข้าง', note: 'ทั้งหมดเป็นกระดูกคู่ (Paired) แขวนลงมาจากฐานกระดูก Temporal', noteEn: 'Paired articulated chain suspending the hyoid apparatus from the mastoid region of the temporal bone.' },
+      { en: 'Basihyoid (Unpaired)', th: 'กระดูก Basihyoid (ชิ้นเดี่ยว)', note: '⭐ ออกสอบ: ชิ้นเดียวที่เป็น Unpaired เชื่อมฝั่งซ้าย-ขวาที่โคนลิ้น!', noteEn: 'Single unpaired transverse bone uniting the right and left hyoid chains at the root of the tongue.' },
+      { en: 'Thyrohyoid', th: 'กระดูก Thyrohyoid', note: 'ยื่นไปด้านท้ายเชื่อมต่อกับ Thyroid lamina ของกล่องเสียง (Fig. 5-13)', noteEn: 'Paired caudal bone articulating with the thyroid lamina of the larynx (Fig. 5-13).' },
     ],
     foramina: [],
     articulations: ['Temporal (Mastoid/Tympanohyoid)', 'Larynx (Thyroid cartilage)'],
@@ -613,31 +613,31 @@ export const SKULL_BONES = {
 
 // 3D Landmark Pins calibrated to the real NIH 3D HRCT Canine Skull
 export const SKULL_LANDMARKS = [
-  { id: 'lm_sagittal_crest', boneId: 'parietal', en: 'External sagittal crest', th: 'สันกลางกะโหลกด้านนอก', pos: [0, 1.56, -1.85], color: '#ff8a5b', group: 'lateral' },
-  { id: 'lm_bregma', boneId: 'frontal', en: 'Bregma / Frontal dome', th: 'หน้าผาก / จุด Bregma', pos: [0, 1.76, -0.28], color: '#e8edf5', group: 'lateral' },
-  { id: 'lm_ext_occ_protub', boneId: 'occipital', en: 'External occipital protuberance', th: 'ปุ่มนูนท้ายทอยด้านนอก (Inion)', pos: [0, 0.78, -3.08], color: '#73c6ff', group: 'lateral' },
-  { id: 'lm_nuchal_crest', boneId: 'occipital', en: 'Nuchal crest', th: 'สันท้ายทอย', pos: [0.68, 0.68, -2.85], color: '#73c6ff', group: 'lateral' },
-  { id: 'lm_occipital_condyle', boneId: 'occipital', en: 'Occipital condyle', th: 'ปุ่มข้อต่อท้ายทอย', pos: [0.45, -0.25, -2.68], color: '#73c6ff', group: 'lateral' },
-  { id: 'lm_paracondylar', boneId: 'occipital', en: 'Paracondylar process', th: 'ปุ่มยื่นข้างท้ายทอย (Digastricus)', pos: [0.85, -0.58, -2.35], color: '#73c6ff', group: 'lateral' },
-  { id: 'lm_temporal_fossa', boneId: 'parietal', en: 'Temporal fossa', th: 'แอ่งขมับ (Temporalis m.)', pos: [1.10, 1.10, -1.35], color: '#ff8a5b', group: 'lateral' },
-  { id: 'lm_supraorbital', boneId: 'frontal', en: 'Supraorbital margin', th: 'ขอบเบ้าตาด้านบน', pos: [1.05, 1.24, 0.55], color: '#e8edf5', group: 'lateral' },
-  { id: 'lm_zyg_proc_frontal', boneId: 'frontal', en: 'Zygomatic process of frontal', th: 'ปุ่มยื่นด้านข้างของ Frontal', pos: [1.32, 1.05, 0.15], color: '#f5a9b8', group: 'lateral' },
-  { id: 'lm_nasion', boneId: 'nasal', en: 'Nasion (Stop)', th: 'จุดดั้งจมูก', pos: [0, 0.92, 1.05], color: '#f4e87c', group: 'lateral' },
-  { id: 'lm_lacrimal', boneId: 'lacrimal', en: 'Fossa for lacrimal sac', th: 'แอ่งถุงน้ำตา (Lacrimal)', pos: [0.88, 0.42, 0.98], color: '#5ec7ff', group: 'lateral' },
-  { id: 'lm_nasoincisive', boneId: 'nasal', en: 'Nasal aperture', th: 'ช่องเปิดโพรงจมูก', pos: [0.46, 0.42, 2.52], color: '#f4e87c', group: 'lateral' },
-  { id: 'lm_prosthion', boneId: 'incisive', en: 'Incisive bone (Prosthion)', th: 'กระดูกขากรรไกรหน้า', pos: [0, 0.05, 3.06], color: '#63e6c8', group: 'rostral' },
-  { id: 'lm_zygomatic_arch', boneId: 'zygomatic', en: 'Zygomatic arch', th: 'โค้งโหนกแก้ม (Masseter m.)', pos: [2.12, 0.02, -0.72], color: '#b99cff', group: 'lateral' },
-  { id: 'lm_frontal_proc_zyg', boneId: 'zygomatic', en: 'Frontal process of zygomatic', th: 'ปุ่มยึด Orbital ligament', pos: [1.72, 0.35, 0.12], color: '#b99cff', group: 'rostral' },
-  { id: 'lm_tympanic_bulla', boneId: 'temporal', en: 'Tympanic bulla', th: 'กระเปาะหูชั้นกลาง', pos: [0.92, -0.72, -1.85], color: '#f2d974', group: 'ventral' },
-  { id: 'lm_mastoid', boneId: 'temporal', en: 'Mastoid process', th: 'ปุ่มมาสตอยด์ (Petrous)', pos: [1.26, -0.34, -2.18], color: '#f2d974', group: 'lateral' },
-  { id: 'lm_tmj', boneId: 'temporal', en: 'Mandibular fossa & Retroarticular', th: 'ข้อต่อ TMJ & ปุ่มกันหลุด', pos: [1.62, -0.42, -1.28], color: '#f2d974', group: 'lateral' },
+  { id: 'lm_sagittal_crest', boneId: 'parietal', en: 'External sagittal crest', th: 'สันกลางกะโหลกด้านนอก', pos: [0.02,0.96,-2.1], color: '#ff8a5b', group: 'lateral' },
+  { id: 'lm_bregma', boneId: 'frontal', en: 'Bregma / Frontal dome', th: 'หน้าผาก / จุด Bregma', pos: [0,1.24,-0.95], color: '#e8edf5', group: 'lateral' },
+  { id: 'lm_ext_occ_protub', boneId: 'occipital', en: 'External occipital protuberance', th: 'ปุ่มนูนท้ายทอยด้านนอก (Inion)', pos: [0.06,0.56,-3.04], color: '#73c6ff', group: 'lateral' },
+  { id: 'lm_nuchal_crest', boneId: 'occipital', en: 'Nuchal crest', th: 'สันท้ายทอย', pos: [0.62,0.25,-2.78], color: '#73c6ff', group: 'lateral' },
+  { id: 'lm_occipital_condyle', boneId: 'occipital', en: 'Occipital condyle', th: 'ปุ่มข้อต่อท้ายทอย', pos: [0.46,-0.88,-2.64], color: '#73c6ff', group: 'lateral' },
+  { id: 'lm_paracondylar', boneId: 'occipital', en: 'Paracondylar process', th: 'ปุ่มยื่นข้างท้ายทอย (Digastricus)', pos: [0.78,-1.28,-2.28], color: '#73c6ff', group: 'lateral' },
+  { id: 'lm_temporal_fossa', boneId: 'parietal', en: 'Temporal fossa', th: 'แอ่งขมับ (Temporalis m.)', pos: [0.76,0.52,-1.75], color: '#ff8a5b', group: 'lateral' },
+  { id: 'lm_supraorbital', boneId: 'frontal', en: 'Supraorbital margin', th: 'ขอบเบ้าตาด้านบน', pos: [0.72,0.98,0.12], color: '#e8edf5', group: 'lateral' },
+  { id: 'lm_zyg_proc_frontal', boneId: 'frontal', en: 'Zygomatic process of frontal', th: 'ปุ่มยื่นด้านข้างของ Frontal', pos: [0.74,0.86,-0.22], color: '#f5a9b8', group: 'lateral' },
+  { id: 'lm_nasion', boneId: 'nasal', en: 'Nasion (Stop)', th: 'จุดดั้งจมูก', pos: [0,1.15,0.52], color: '#f4e87c', group: 'lateral' },
+  { id: 'lm_lacrimal', boneId: 'lacrimal', en: 'Fossa for lacrimal sac', th: 'แอ่งถุงน้ำตา (Lacrimal)', pos: [0.72,0.46,0.45], color: '#5ec7ff', group: 'lateral' },
+  { id: 'lm_nasoincisive', boneId: 'nasal', en: 'Nasal aperture', th: 'ช่องเปิดโพรงจมูก', pos: [0.22,0.98,2.25], color: '#f4e87c', group: 'lateral' },
+  { id: 'lm_prosthion', boneId: 'incisive', en: 'Incisive bone (Prosthion)', th: 'กระดูกขากรรไกรหน้า', pos: [0,0.58,3.06], color: '#63e6c8', group: 'rostral' },
+  { id: 'lm_zygomatic_arch', boneId: 'zygomatic', en: 'Zygomatic arch', th: 'โค้งโหนกแก้ม (Masseter m.)', pos: [1.52,0.18,-0.35], color: '#b99cff', group: 'lateral' },
+  { id: 'lm_frontal_proc_zyg', boneId: 'zygomatic', en: 'Frontal process of zygomatic', th: 'ปุ่มยึด Orbital ligament', pos: [1.42,0.48,0.05], color: '#b99cff', group: 'rostral' },
+  { id: 'lm_tympanic_bulla', boneId: 'temporal', en: 'Tympanic bulla', th: 'กระเปาะหูชั้นกลาง', pos: [0.82,-1.06,-1.86], color: '#f2d974', group: 'ventral' },
+  { id: 'lm_mastoid', boneId: 'temporal', en: 'Mastoid process', th: 'ปุ่มมาสตอยด์ (Petrous)', pos: [1.18,-0.78,-2.18], color: '#f2d974', group: 'lateral' },
+  { id: 'lm_tmj', boneId: 'temporal', en: 'Mandibular fossa & Retroarticular', th: 'ข้อต่อ TMJ & ปุ่มกันหลุด', pos: [1.32,-0.58,-1.32], color: '#f2d974', group: 'lateral' },
   { id: 'lm_coronoid', boneId: 'mandible', en: 'Coronoid process', th: 'ปุ่มโคโรนอยด์ (Temporalis)', pos: [1.34, 0.68, -0.59], color: '#f6b385', group: 'lateral', attachedToJaw: true },
   { id: 'lm_condylar', boneId: 'mandible', en: 'Condylar process', th: 'หัวข้อต่อขากรรไกรล่าง', pos: [1.78, -0.56, -1.19], color: '#f6b385', group: 'lateral', attachedToJaw: true },
   { id: 'lm_angular', boneId: 'mandible', en: 'Angular process', th: 'ปุ่มมุมขากรรไกร (Pterygoid/Masseter)', pos: [1.33, -0.72, -1.34], color: '#f6b385', group: 'lateral', attachedToJaw: true },
   { id: 'lm_symphysis', boneId: 'mandible', en: 'Intermandibular articulation', th: 'รอยประสานคาง (Symphysis)', pos: [0, -0.82, 2.95], color: '#f6b385', group: 'rostral', attachedToJaw: true },
-  { id: 'lm_carnassial_upper', boneId: 'dentition', en: 'Upper Carnassial (P4 — 3 roots)', th: 'ฟันกรามตัดเนื้อบน P4', pos: [1.05, -0.58, 1.15], color: '#ffffff', group: 'lateral' },
-  { id: 'lm_cribriform', boneId: 'ethmoid', en: 'Cribriform plate & Conchae', th: 'แผ่นพรุนเอทมอยด์ (CN I)', pos: [0.05, 0.48, 0.35], color: '#73d0ff', group: 'sagittal' },
-  { id: 'lm_tentorium', boneId: 'parietal', en: 'Tentorium osseum', th: 'แผ่นกระดูกกั้นสมองน้อย', pos: [0.05, 0.72, -2.05], color: '#c084fc', group: 'sagittal' },
+  { id: 'lm_carnassial_upper', boneId: 'dentition', en: 'Upper Carnassial (P4 — 3 roots)', th: 'ฟันกรามตัดเนื้อบน P4', pos: [0.98,-0.25,0.72], color: '#ffffff', group: 'lateral' },
+  { id: 'lm_cribriform', boneId: 'ethmoid', en: 'Cribriform plate & Conchae', th: 'แผ่นพรุนเอทมอยด์ (CN I)', pos: [0.05,0.22,-0.15], color: '#73d0ff', group: 'sagittal' },
+  { id: 'lm_tentorium', boneId: 'parietal', en: 'Tentorium osseum', th: 'แผ่นกระดูกกั้นสมองน้อย', pos: [0.05,0.15,-2.2], color: '#c084fc', group: 'sagittal' },
 ];
 
 // ALL 30 TEXTBOOK CANINE SKULL FORAMINA & CANALS (Miller's Figs. 5-4, 5-5, 5-14, 5-15 & Popesko Figs. 172–176)
@@ -655,8 +655,8 @@ export const SKULL_FORAMINA = [
     passes: 'Infraorbital nerve (CN V2), infraorbital artery & vein',
     clinicalTh: 'ปากทางออกด้านหน้าของ Infraorbital canal อยู่เหนือฟัน P3 — จุดฉีดยาชา Infraorbital nerve block!',
     clinicalEn: 'Rostral opening of the infraorbital canal dorsal to P3; primary anatomical landmark for the infraorbital nerve block (CN V2).',
-    pos: [0.98, 0.12, 1.52],
-    cameraView: { pos: [4.2, 0.6, 2.9], target: [0.9, 0.12, 1.52] },
+    pos: [0.84,0.54,1.24],
+    cameraView: { pos: [4.2,0.9,2.5], target: [0.8,0.52,1.24] },
     color: '#4ade80',
   },
   {
@@ -741,8 +741,8 @@ export const SKULL_FORAMINA = [
     passes: 'Nasopalatine duct (to vomeronasal organ) and septal branch of major palatine artery',
     clinicalTh: 'ช่องคู่ซ้าย-ขวาอยู่ระหว่างฟันเขี้ยวทั้งสองข้างบนเพดานแข็ง',
     clinicalEn: 'Paired rostral palatal openings located on either side of the midline between the upper canine teeth.',
-    pos: [0.24, -0.35, 2.58],
-    cameraView: { pos: [0.2, -5.6, 2.6], target: [0.1, -0.35, 2.5] },
+    pos: [0.18,0.34,2.38],
+    cameraView: { pos: [0.2,-4.8,2.4], target: [0.1,0.3,2.35] },
     color: '#34d399',
   },
   {
@@ -757,8 +757,8 @@ export const SKULL_FORAMINA = [
     passes: 'Small median passage between the paired incisive bones',
     clinicalTh: 'อยู่ตรงแนวกลางหลังฟันตัด I1 (Popesko Fig. 175 #23 & Fig. 176 #34)',
     clinicalEn: 'Small median canal situated between the paired incisive bones immediately caudal to the first incisors (Popesko Fig. 176 #34).',
-    pos: [0.0, -0.34, 2.86],
-    cameraView: { pos: [0.1, -5.2, 2.9], target: [0.0, -0.34, 2.8] },
+    pos: [0,0.38,2.68],
+    cameraView: { pos: [0.1,-4.5,2.7], target: [0,0.35,2.65] },
     color: '#34d399',
   },
   {
@@ -773,8 +773,8 @@ export const SKULL_FORAMINA = [
     passes: 'Major palatine nerve (CN V2), artery & vein',
     clinicalTh: 'อยู่ด้าน Medial ของฟัน P4 (fourth cheek tooth) ต่อเนื่องไปข้างหน้าเป็น Palatine sulcus — ระวังตอนผ่าตัดเพดาน!',
     clinicalEn: 'Located on the horizontal plate of the palatine bone medial to P4; continues rostrally as the palatine sulcus. Protect the major palatine artery during palatal surgery.',
-    pos: [0.46, -0.42, 0.92],
-    cameraView: { pos: [0.2, -5.8, 0.9], target: [0.2, -0.42, 0.9] },
+    pos: [0.38,-0.05,0.78],
+    cameraView: { pos: [0.2,-5.2,0.8], target: [0.2,-0.08,0.78] },
     color: '#34d399',
   },
   {
@@ -789,8 +789,8 @@ export const SKULL_FORAMINA = [
     passes: 'Minor palatine nerve and vessels supplying the soft palate',
     clinicalTh: 'อยู่ด้าน Caudal ต่อ Major palatine foramen ใกล้ขอบท้ายเพดานแข็ง',
     clinicalEn: 'Located caudal to the major palatine foramen near the caudal border of the hard palate.',
-    pos: [0.58, -0.44, 0.52],
-    cameraView: { pos: [0.4, -5.6, 0.5], target: [0.4, -0.44, 0.5] },
+    pos: [0.48,-0.18,0.35],
+    cameraView: { pos: [0.3,-5,0.35], target: [0.3,-0.18,0.35] },
     color: '#34d399',
   },
 
@@ -807,8 +807,8 @@ export const SKULL_FORAMINA = [
     passes: 'Nasolacrimal duct draining tears into the nasal cavity',
     clinicalTh: 'อยู่เหนือ Maxillary foramen บนกระดูก Lacrimal',
     clinicalEn: 'Located in the fossa for the lacrimal sac on the lacrimal bone dorsal to the maxillary foramen.',
-    pos: [0.85, 0.36, 0.95],
-    cameraView: { pos: [4.2, 1.0, 2.4], target: [0.85, 0.36, 0.95] },
+    pos: [0.72,0.46,0.45],
+    cameraView: { pos: [4,0.95,1.6], target: [0.7,0.45,0.45] },
     color: '#38bdf8',
   },
   {
@@ -823,8 +823,8 @@ export const SKULL_FORAMINA = [
     passes: 'Infraorbital nerve (CN V2), artery, and vein (caudal entrance of infraorbital canal)',
     clinicalTh: 'อยู่ Rostrolateral ต่อ Sphenopalatine & Caudal palatine foramina ใน Pterygopalatine fossa (จุด Maxillary nerve block!)',
     clinicalEn: 'Located rostrolaterally in the pterygopalatine fossa; serves as the caudal entrance to the infraorbital canal and landmark for the maxillary nerve block.',
-    pos: [0.88, -0.06, 0.65],
-    cameraView: { pos: [4.4, 0.25, 0.9], target: [0.85, -0.06, 0.65] },
+    pos: [0.74,0.12,0.34],
+    cameraView: { pos: [4.2,0.45,0.95], target: [0.7,0.12,0.34] },
     color: '#38bdf8',
   },
   {
@@ -839,8 +839,8 @@ export const SKULL_FORAMINA = [
     passes: 'Sphenopalatine artery, vein, and caudal nasal nerve entering the nasal cavity',
     clinicalTh: 'อยู่ชิดด้าน **Dorsal** ของ Caudal palatine foramen บนผนัง Rostromedial ของ Pterygopalatine fossa!',
     clinicalEn: 'Positioned dorsal to the caudal palatine foramen on the rostromedial wall of the pterygopalatine fossa.',
-    pos: [0.68, -0.04, 0.32],
-    cameraView: { pos: [4.4, 0.2, 0.5], target: [0.68, -0.04, 0.32] },
+    pos: [0.55,0.14,0.08],
+    cameraView: { pos: [4.2,0.38,0.45], target: [0.55,0.14,0.08] },
     color: '#38bdf8',
   },
   {
@@ -855,8 +855,8 @@ export const SKULL_FORAMINA = [
     passes: 'Major palatine artery, vein, and nerve entering the palatine canal toward the hard palate',
     clinicalTh: 'ขนาดพอๆ กันและอยู่ **Ventral** ต่อ Sphenopalatine foramen',
     clinicalEn: 'Positioned ventral to the sphenopalatine foramen; conducts the major palatine neurovascular bundle into the palatine canal.',
-    pos: [0.70, -0.18, 0.34],
-    cameraView: { pos: [4.4, -0.05, 0.5], target: [0.7, -0.18, 0.34] },
+    pos: [0.58,-0.02,0.1],
+    cameraView: { pos: [4.2,0.15,0.45], target: [0.58,-0.02,0.1] },
     color: '#38bdf8',
   },
   {
@@ -871,8 +871,8 @@ export const SKULL_FORAMINA = [
     passes: 'Ethmoidal nerve (CN V1), external ethmoidal artery & vein',
     clinicalTh: 'อยู่ด้าน Rostrodorsal ต่อ Optic canal บนผนังด้านในเบ้าตา',
     clinicalEn: 'Located rostrodorsal to the optic canal on the medial orbital wall of the frontal bone.',
-    pos: [0.58, 0.44, 0.08],
-    cameraView: { pos: [4.6, 0.85, 0.6], target: [0.58, 0.44, 0.08] },
+    pos: [0.45,0.24,-0.18],
+    cameraView: { pos: [4.4,0.65,0.35], target: [0.45,0.24,-0.18] },
     color: '#60a5fa',
   },
   {
@@ -887,8 +887,8 @@ export const SKULL_FORAMINA = [
     passes: 'Optic nerve (CN II) & internal ophthalmic artery',
     clinicalTh: '⭐ เรียง 3 รูท้ายเบ้าตา (Rostral → Caudal): **Optic canal** (Presphenoid) → Orbital fissure → Rostral alar foramen',
     clinicalEn: 'First (rostralmost) of the three major caudal orbital openings, traversing the orbital wing of the presphenoid bone.',
-    pos: [0.54, 0.16, -0.35],
-    cameraView: { pos: [4.8, 0.5, 0.35], target: [0.54, 0.16, -0.35] },
+    pos: [0.42,-0.02,-0.52],
+    cameraView: { pos: [4.4,0.28,0.15], target: [0.42,-0.02,-0.52] },
     color: '#60a5fa',
   },
   {
@@ -903,8 +903,8 @@ export const SKULL_FORAMINA = [
     passes: 'CN III (Oculomotor), CN IV (Trochlear), CN VI (Abducent), CN V1 (Ophthalmic) & vessels',
     clinicalTh: 'เกิดตรงรอยต่อ Presphenoid–Basisphenoid เป็นทางออกของเส้นประสาทกลอกตาทั้งหมด!',
     clinicalEn: 'Second caudal orbital opening formed at the junction of the presphenoid and basisphenoid bones; transmits all extraocular motor nerves (CN III, IV, VI) and CN V1.',
-    pos: [0.58, 0.04, -0.62],
-    cameraView: { pos: [4.9, 0.3, -0.15], target: [0.58, 0.04, -0.62] },
+    pos: [0.48,-0.16,-0.78],
+    cameraView: { pos: [4.5,0.08,-0.15], target: [0.48,-0.16,-0.78] },
     color: '#60a5fa',
   },
 
@@ -921,8 +921,8 @@ export const SKULL_FORAMINA = [
     passes: 'Maxillary artery and maxillary nerve (CN V2 entering via the round foramen)',
     clinicalTh: '⭐ สุนัขมี Alar canal ใน Basisphenoid (แมวไม่มี!) CN V2 ออกจากโพรงสมองทาง Round foramen เข้า Alar canal แล้วโผล่ที่นี่',
     clinicalEn: 'Third caudal orbital opening (caudoventral to orbital fissure). Unique to dogs (absent in cats); CN V2 enters the alar canal internally via the round foramen and exits here with the maxillary artery.',
-    pos: [0.64, -0.10, -0.82],
-    cameraView: { pos: [4.8, 0.15, -0.45], target: [0.64, -0.1, -0.82] },
+    pos: [0.5,-0.34,-0.92],
+    cameraView: { pos: [4.4,-0.1,-0.45], target: [0.5,-0.34,-0.92] },
     color: '#c084fc',
   },
   {
@@ -937,8 +937,8 @@ export const SKULL_FORAMINA = [
     passes: 'Maxillary artery (caudal entrance of the alar canal)',
     clinicalTh: 'อยู่ด้าน Rostromedial ต่อ Oval foramen บนฐานกระดูก Basisphenoid',
     clinicalEn: 'Caudal opening of the short alar canal on the ventral basisphenoid, rostromedial to the oval foramen.',
-    pos: [0.66, -0.26, -1.12],
-    cameraView: { pos: [3.4, -4.8, -0.9], target: [0.55, -0.26, -1.12] },
+    pos: [0.54,-0.52,-1.16],
+    cameraView: { pos: [3.2,-4.6,-1], target: [0.5,-0.52,-1.16] },
     color: '#c084fc',
   },
   {
@@ -953,8 +953,8 @@ export const SKULL_FORAMINA = [
     passes: 'Mandibular nerve (CN V3) and middle meningeal artery (via spinous notch/foramen)',
     clinicalTh: 'เปิดตรงเข้าสู่ Middle cranial fossa อยู่ Caudolateral ต่อ Caudal alar foramen',
     clinicalEn: 'Direct opening into the middle cranial fossa located caudolateral to the caudal alar foramen on the basisphenoid bone.',
-    pos: [0.72, -0.34, -1.36],
-    cameraView: { pos: [2.6, -5.0, -1.3], target: [0.6, -0.34, -1.36] },
+    pos: [0.58,-0.62,-1.36],
+    cameraView: { pos: [2.6,-4.8,-1.35], target: [0.54,-0.62,-1.36] },
     color: '#c084fc',
   },
   {
@@ -969,8 +969,8 @@ export const SKULL_FORAMINA = [
     passes: 'Loop of the internal carotid artery protruding ventrally before entering the cavernous sinus',
     clinicalTh: '⭐ จุดเน้นในตำรา (p.213): อยู่ขอบ Rostromedial ของ Tympanic bulla มีห่วงของ Internal carotid artery ยื่นออกมา!',
     clinicalEn: 'Situated at the rostromedial edge of the tympanic bulla; transmits a protruding loop of the internal carotid artery before it enters the cavernous sinus (Miller’s p. 213).',
-    pos: [0.66, -0.44, -1.62],
-    cameraView: { pos: [1.8, -5.2, -1.6], target: [0.55, -0.44, -1.62] },
+    pos: [0.58,-0.82,-1.58],
+    cameraView: { pos: [1.8,-5,-1.6], target: [0.52,-0.82,-1.58] },
     color: '#e879f9',
   },
   {
@@ -985,8 +985,8 @@ export const SKULL_FORAMINA = [
     passes: 'Auditory tube (เชื่อมหูชั้นกลางสู่ Nasopharynx)',
     clinicalTh: 'อยู่ Lateral ต่อ Foramen lacerum และ Caudal ต่อ Oval foramen เป็นปลอกกระดูกหุ้มท่อ Auditory tube',
     clinicalEn: 'Located lateral to the foramen lacerum and caudal to the oval foramen; forms the bony enclosure for the auditory tube.',
-    pos: [0.84, -0.42, -1.56],
-    cameraView: { pos: [2.4, -5.0, -1.55], target: [0.75, -0.42, -1.56] },
+    pos: [0.76,-0.78,-1.52],
+    cameraView: { pos: [2.2,-4.8,-1.52], target: [0.7,-0.78,-1.52] },
     color: '#e879f9',
   },
   {
@@ -1001,8 +1001,8 @@ export const SKULL_FORAMINA = [
     passes: 'Chorda tympani nerve (branch of CN VII supplying taste to the rostral two-thirds of the tongue)',
     clinicalTh: 'ร่องเล็กอยู่ด้าน Medial ต่อ Retroarticular process และด้าน Rostrolateral ของ Tympanic bulla',
     clinicalEn: 'Small fissure located medial to the retroarticular process at the rostrolateral border of the tympanic bulla.',
-    pos: [1.14, -0.44, -1.48],
-    cameraView: { pos: [3.2, -4.6, -1.5], target: [1.05, -0.44, -1.48] },
+    pos: [1.02,-0.74,-1.48],
+    cameraView: { pos: [3,-4.4,-1.5], target: [0.95,-0.74,-1.48] },
     color: '#e879f9',
   },
 
@@ -1019,8 +1019,8 @@ export const SKULL_FORAMINA = [
     passes: 'Emissary vein from the temporal venous sinus to the maxillary vein',
     clinicalTh: 'อยู่ด้านหลัง Retroarticular process เป็นทางระบายเลือดดำออกจากสมองส่วนท้าย (Fig. 5-4, 5-5)',
     clinicalEn: 'Located immediately caudal to the retroarticular process; drains the temporal venous sinus into the maxillary vein.',
-    pos: [1.46, -0.42, -1.52],
-    cameraView: { pos: [4.8, -0.8, -1.6], target: [1.35, -0.42, -1.52] },
+    pos: [1.26,-0.62,-1.45],
+    cameraView: { pos: [4.5,-0.8,-1.5], target: [1.2,-0.62,-1.45] },
     color: '#facc15',
   },
   {
@@ -1035,8 +1035,8 @@ export const SKULL_FORAMINA = [
     passes: 'External acoustic canal closed medially by the tympanic membrane (malleus attachment)',
     clinicalTh: 'อยู่ด้าน Lateral ของ Tympanic bulla เป้าหมายการผ่าตัด TECA-BO',
     clinicalEn: 'Located on the lateral aspect of the tympanic bulla; surgical landmark for total ear canal ablation and lateral bulla osteotomy (TECA-BO).',
-    pos: [1.38, -0.28, -1.92],
-    cameraView: { pos: [5.0, -0.1, -2.0], target: [1.3, -0.28, -1.92] },
+    pos: [1.36,-0.68,-1.96],
+    cameraView: { pos: [4.8,-0.5,-2], target: [1.25,-0.68,-1.96] },
     color: '#facc15',
   },
   {
@@ -1051,8 +1051,8 @@ export const SKULL_FORAMINA = [
     passes: 'Facial nerve (CN VII) exiting the facial canal',
     clinicalTh: '⭐ จุดเน้นในตำรา (p.214): อยู่ระหว่าง Tympanic bulla กับ Mastoid process — ระวัง CN VII บาดเจ็บตอนผ่าตัดหู!',
     clinicalEn: 'Located between the tympanic bulla and mastoid process; facial nerve (CN VII) is at high risk of iatrogenic injury during ear surgery.',
-    pos: [1.22, -0.50, -2.06],
-    cameraView: { pos: [4.6, -1.2, -2.4], target: [1.15, -0.5, -2.06] },
+    pos: [1.12,-0.92,-2.06],
+    cameraView: { pos: [4.4,-1.4,-2.4], target: [1.05,-0.92,-2.06] },
     color: '#facc15',
   },
   {
@@ -1067,8 +1067,8 @@ export const SKULL_FORAMINA = [
     passes: 'Caudal meningeal artery & vein',
     clinicalTh: 'อยู่ใน Occipitotemporal suture ด้าน Dorsolateral ต่อ Occipital condyle',
     clinicalEn: 'Located in the occipitotemporal suture dorsolateral to the occipital condyle.',
-    pos: [1.02, 0.12, -2.42],
-    cameraView: { pos: [3.4, 0.5, -5.6], target: [0.9, 0.1, -2.4] },
+    pos: [0.92,-0.42,-2.54],
+    cameraView: { pos: [3.2,-0.2,-5.6], target: [0.85,-0.42,-2.54] },
     color: '#f472b6',
   },
   {
@@ -1083,8 +1083,8 @@ export const SKULL_FORAMINA = [
     passes: 'CN IX, X, XI, Internal carotid a. (Carotid canal), Sigmoid/Ventral petrosal sinus, Sympathetic axons',
     clinicalTh: 'ช่องรูปไข่ยาวระหว่าง Basioccipital กับ Tympanic bulla — ช่องออกหลักของเส้นประสาทสมองคู่ที่ 9, 10, 11!',
     clinicalEn: 'Oblong opening between the basioccipital and tympanic bulla transmitting CN IX, X, XI, internal carotid artery, venous radicles, and sympathetic axons.',
-    pos: [0.68, -0.56, -2.18],
-    cameraView: { pos: [1.5, -5.2, -2.3], target: [0.55, -0.56, -2.18] },
+    pos: [0.62,-1.02,-2.18],
+    cameraView: { pos: [1.4,-5.2,-2.2], target: [0.55,-1.02,-2.18] },
     color: '#f472b6',
   },
   {
@@ -1099,8 +1099,8 @@ export const SKULL_FORAMINA = [
     passes: 'Hypoglossal nerve (CN XII) innervating intrinsic and extrinsic lingual muscles',
     clinicalTh: 'อยู่ Caudomedial ต่อ Tympano-occipital fissure บนกระดูก Occipital หน้าต่อ Occipital condyle',
     clinicalEn: 'Located caudomedial to the tympano-occipital fissure in the occipital bone, rostral to the occipital condyle.',
-    pos: [0.52, -0.52, -2.38],
-    cameraView: { pos: [1.2, -5.0, -2.7], target: [0.45, -0.52, -2.38] },
+    pos: [0.48,-1.02,-2.38],
+    cameraView: { pos: [1.2,-5,-2.6], target: [0.45,-1.02,-2.38] },
     color: '#f472b6',
   },
   {
@@ -1115,8 +1115,8 @@ export const SKULL_FORAMINA = [
     passes: 'Medulla oblongata / Spinal cord, Meninges, CN XI (spinal root), Vertebral arteries',
     clinicalTh: 'ช่องเปิดใหญ่ที่สุดท้ายกะโหลก ใช้ตรวจ Occipital dysplasia และ Chiari-like malformation',
     clinicalEn: 'Largest caudal cranial opening transmitting the medulla oblongata/spinal cord; evaluated for occipital dysplasia and Chiari-like malformation.',
-    pos: [0, -0.18, -2.72],
-    cameraView: { pos: [0, 0.2, -6.8], target: [0, -0.18, -2.65] },
+    pos: [0.06,-0.82,-2.62],
+    cameraView: { pos: [0.06,-0.65,-6.4], target: [0.06,-0.82,-2.62] },
     color: '#f472b6',
   },
 
@@ -1134,8 +1134,8 @@ export const SKULL_FORAMINA = [
     passes: 'Facial nerve (CN VII) & Vestibulocochlear nerve (CN VIII)',
     clinicalTh: 'อยู่บน Petrous part ด้านใน Caudal cranial fossa (ด้านท้ายต่อ Canal for trigeminal nerve; เปิดผ่ากลางเพื่อดู!)',
     clinicalEn: 'Internal opening on the petrous part of the temporal bone within the caudal cranial fossa (inspect via Sagittal Cut).',
-    pos: [0.45, 0.02, -1.78],
-    cameraView: { pos: [5.4, 0.35, -1.3], target: [0.2, 0.05, -1.6] },
+    pos: [0.42,-0.58,-1.84],
+    cameraView: { pos: [5,-0.35,-1.4], target: [0.25,-0.55,-1.8] },
     color: '#38bdf8',
   },
   {
@@ -1151,8 +1151,8 @@ export const SKULL_FORAMINA = [
     passes: 'Trigeminal ganglion (CN V)',
     clinicalTh: 'อยู่ปลาย Rostral ของ Petrous part ด้านในโพรงสมอง (เปิดผ่ากลางเพื่อดู!)',
     clinicalEn: 'Located at the rostral pole of the petrous part of the temporal bone; houses the trigeminal ganglion (inspect via Sagittal Cut).',
-    pos: [0.42, 0.08, -1.42],
-    cameraView: { pos: [5.4, 0.35, -1.1], target: [0.2, 0.08, -1.35] },
+    pos: [0.38,-0.45,-1.48],
+    cameraView: { pos: [5,-0.25,-1.15], target: [0.25,-0.45,-1.45] },
     color: '#38bdf8',
   },
   {
@@ -1168,8 +1168,8 @@ export const SKULL_FORAMINA = [
     passes: 'Condyloid venous sinus connecting the caudal cranial venous drainage',
     clinicalTh: 'อยู่ด้าน Dorsal ต่อ Hypoglossal canal ภายในโพรงสมองส่วนท้าย (เปิดผ่ากลางเพื่อดู!)',
     clinicalEn: 'Located dorsal to the hypoglossal canal on the internal caudal cranial wall; transmits a venous sinus (inspect via Sagittal Cut).',
-    pos: [0.35, 0.05, -2.36],
-    cameraView: { pos: [5.2, 0.25, -2.1], target: [0.2, 0.0, -2.3] },
+    pos: [0.35,-0.62,-2.42],
+    cameraView: { pos: [4.8,-0.45,-2.1], target: [0.2,-0.6,-2.4] },
     color: '#38bdf8',
   },
 ];
@@ -1193,7 +1193,7 @@ export const CAMERA_PRESETS = [
   { id: 'caudal', labelEn: 'Caudal', labelTh: 'ด้านท้าย', pos: [0, 0.35, -9.8], target: [0, -0.05, -0.5] },
   { id: 'dorsal', labelEn: 'Dorsal', labelTh: 'ด้านบน', pos: [0.01, 10.6, 0.0], target: [0, 0.0, 0.0] },
   { id: 'ventral', labelEn: 'Ventral', labelTh: 'ด้านล่าง', pos: [0.01, -10.6, 0.0], target: [0, -0.2, 0.0] },
-  { id: 'orbit_foramina', labelEn: 'Orbital Foramina', labelTh: 'ซูมรูในเบ้าตา', pos: [4.8, 0.55, 0.4], target: [0.65, 0.1, -0.25] },
+  { id: 'orbit_foramina', labelEn: 'Orbital Foramina', labelTh: 'ซูมรูในเบ้าตา', pos: [4.4, 0.15, -0.15], target: [0.48, -0.18, -0.78] },
 ];
 
 export const QUIZ_QUESTIONS = [
