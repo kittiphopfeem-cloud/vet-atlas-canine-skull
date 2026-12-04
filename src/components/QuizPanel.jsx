@@ -17,9 +17,9 @@ export default function QuizPanel({
   const [timeLeft, setTimeLeft] = useState(45);
   const [finished, setFinished] = useState(false);
 
+  const isEn = lang === 'en';
   const q = QUIZ_QUESTIONS[quizIndex];
 
-  // Countdown timer like real veterinary Bell-Ringer exam!
   useEffect(() => {
     if (answered || finished) return;
     const t = setInterval(() => {
@@ -35,7 +35,6 @@ export default function QuizPanel({
     return () => clearInterval(t);
   }, [answered, finished, quizIndex]);
 
-  // Handle 3D bone pick answer
   useEffect(() => {
     if (!q || q.type !== 'pick3d' || answered || !lastPickedBoneId) return;
     const ok = lastPickedBoneId === q.targetBoneId;
@@ -83,17 +82,21 @@ export default function QuizPanel({
     return (
       <div className="quiz-panel finished">
         <Award size={44} className="quiz-trophy" />
-        <h3>สรุปคะแนนสอบกริ๊ง (Bell-Ringer)</h3>
+        <h3>{isEn ? 'Practical Assessment Summary' : 'สรุปผลการทดสอบภาคปฏิบัติ'}</h3>
         <div className="quiz-score-big">
           {score} / {QUIZ_QUESTIONS.length} <span>({pct}%)</span>
         </div>
         <p className="quiz-summary-text">
-          {pct >= 80
-            ? 'เยี่ยมมาก! แม่น Canine Skull Osteology พร้อมเข้าห้องสอบแล็บแล้วครับ'
-            : 'ดีมากครับ ลองทบทวนปุ่มกระดูกและรูเปิด Foramina ในโหมด Explore แล้วมาลองใหม่!'}
+          {isEn
+            ? pct >= 80
+              ? 'Excellent mastery of canine cranial osteology and neurovascular foramina.'
+              : 'Review the osteological landmarks and foramina tables in Study Mode, then retry.'
+            : pct >= 80
+              ? 'ผลการทดสอบอยู่ในเกณฑ์ดีเยี่ยม มีความแม่นยำในโครงสร้างกะโหลกศีรษะและรูเปิดของเส้นประสาทสมอง'
+              : 'แนะนำให้ทบทวนตำแหน่งปุ่มกระดูกและรูเปิดสำคัญเพิ่มเติมในโหมดเนื้อหา แล้วทำแบบทดสอบใหม่อีกครั้ง'}
         </p>
         <button className="primary-btn" onClick={restart}>
-          <RotateCcw size={15} /> ทำข้อสอบใหม่อีกครั้ง
+          <RotateCcw size={15} /> {isEn ? 'Restart Assessment' : 'เริ่มทำแบบทดสอบใหม่'}
         </button>
       </div>
     );
@@ -106,21 +109,24 @@ export default function QuizPanel({
     <div className="quiz-panel">
       <div className="quiz-top-bar">
         <span className="quiz-progress">
-          ข้อที่ {quizIndex + 1} / {QUIZ_QUESTIONS.length}
+          {isEn ? `Question ${quizIndex + 1} of ${QUIZ_QUESTIONS.length}` : `ข้อที่ ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}`}
         </span>
         <span className={`quiz-timer ${timeLeft <= 10 ? 'urgent' : ''}`}>
           <Timer size={14} /> {timeLeft}s
         </span>
-        <span className="quiz-score-pill">คะแนน: {score}</span>
+        <span className="quiz-score-pill">
+          {isEn ? `Score: ${score}` : `คะแนน: ${score}`}
+        </span>
       </div>
 
       <div className="quiz-type-badge">
         {q.type === 'pick3d' ? (
           <>
-            <MousePointerClick size={14} /> โหมด 3D Bell-Ringer — คลิกชี้บนกะโหลก 3 มิติ
+            <MousePointerClick size={14} />{' '}
+            {isEn ? '3D Identification Practical' : 'แบบทดสอบชี้ตำแหน่งบนโมเดล 3 มิติ'}
           </>
         ) : (
-          <>📝 โหมดปรนัยสัตวแพทย์ (Vet MCQ)</>
+          <>{isEn ? 'Veterinary Osteology MCQ' : 'แบบทดสอบปรนัยกายวิภาคศาสตร์สัตวแพทย์'}</>
         )}
       </div>
 
@@ -131,7 +137,9 @@ export default function QuizPanel({
 
       {q.type === 'pick3d' && !answered && (
         <div className="quiz-pick-hint">
-          หมุนโมเดล 3D ด้านซ้ายแล้ว <strong>คลิกที่ชิ้นกระดูกคำตอบ</strong> ได้เลย (ป้ายชื่อถูกซ่อนอัตโนมัติระหว่างสอบ)
+          {isEn
+            ? 'Rotate the 3D cranium and select the target bone directly. Labels are automatically hidden during assessment.'
+            : 'หมุนสำรวจโมเดลกะโหลก 3 มิติ แล้วคลิกเลือกชิ้นกระดูกที่เป็นคำตอบ (ระบบซ่อนป้ายกำกับอัตโนมัติระหว่างการทดสอบ)'}
         </div>
       )}
 
@@ -157,27 +165,39 @@ export default function QuizPanel({
         <div className={`quiz-feedback ${isCorrect ? 'ok' : 'fail'}`}>
           <div className="quiz-feedback-head">
             {isCorrect ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
-            <strong>{isCorrect ? 'ถูกต้อง! (Correct)' : 'ยังไม่ถูก (Incorrect)'}</strong>
+            <strong>
+              {isEn
+                ? isCorrect ? 'Correct' : 'Incorrect'
+                : isCorrect ? 'คำตอบถูกต้อง' : 'คำตอบยังไม่ถูกต้อง'}
+            </strong>
           </div>
           {q.type === 'pick3d' && targetBone && (
             <p className="quiz-answer-line">
               {pickedBone && !isCorrect && (
                 <>
-                  คุณคลิก: <strong>{pickedBone.en}</strong> ({pickedBone.th})<br />
+                  {isEn ? 'Selected: ' : 'ตำแหน่งที่เลือก: '}
+                  <strong>{isEn ? pickedBone.en : `${pickedBone.th} (${pickedBone.en})`}</strong>
+                  <br />
                 </>
               )}
-              คำตอบที่ถูก: <strong>{targetBone.en}</strong> ({targetBone.th} / <em>{targetBone.latin}</em>)
+              {isEn ? 'Correct structure: ' : 'คำตอบที่ถูกต้อง: '}
+              <strong>
+                {isEn ? targetBone.en : `${targetBone.th} (${targetBone.en})`}
+              </strong>{' '}
+              (<em>{targetBone.latin}</em>)
             </p>
           )}
           <p className="quiz-exp">{q.explanationTh}</p>
           <div className="quiz-next-row">
             {targetBone && (
               <button className="ghost-btn" onClick={() => onFocusBone(targetBone.id)}>
-                ซูมดูคำตอบ
+                {isEn ? 'Focus Answer' : 'ซูมดูตำแหน่ง'}
               </button>
             )}
             <button className="primary-btn" onClick={nextQuestion}>
-              {quizIndex + 1 >= QUIZ_QUESTIONS.length ? 'ดูสรุปคะแนน' : 'ข้อถัดไป →'}
+              {quizIndex + 1 >= QUIZ_QUESTIONS.length
+                ? isEn ? 'View Summary' : 'สรุปผลคะแนน'
+                : isEn ? 'Next Question →' : 'ข้อถัดไป →'}
             </button>
           </div>
         </div>

@@ -3,18 +3,19 @@ import { BookMarked, Scissors, Sparkles, Crosshair } from 'lucide-react';
 import { DENTAL_ROOT_TABLE, SKULL_FORAMINA } from '../data/canineSkullData';
 
 export default function TextbookAtlasPanel({
+  lang,
   onSelectForamenById,
   onOpenSagittalView,
   selectedForamenId,
 }) {
-  const [plate, setPlate] = useState('ventral'); // 'ventral' | 'orbit' | 'cavity' | 'teeth'
+  const [plate, setPlate] = useState('ventral');
+  const isEn = lang === 'en';
 
   const jumpForamen = (id) => {
     const f = SKULL_FORAMINA.find((x) => x.id === id);
     if (f) onSelectForamenById(f);
   };
 
-  // Interactive Ventral Skull Base Map (Miller's Fig. 5-5 & Popesko Fig. 176)
   const ventralNodes = [
     { id: 'f_interincisive', x: 150, y: 34, label: 'Interincisive canal', side: 'right' },
     { id: 'f_palatine_fissure', x: 132, y: 52, label: 'Palatine fissure', side: 'left' },
@@ -40,44 +41,45 @@ export default function TextbookAtlasPanel({
       <div className="tb-header">
         <div className="tb-title">
           <BookMarked size={16} />
-          <span>Textbook Plates &amp; Cheat Sheets</span>
+          <span>{isEn ? 'Anatomical Reference Plates' : 'แผนภาพอ้างอิงทางกายวิภาคศาสตร์'}</span>
         </div>
-        <div className="tb-sub">Miller’s Ch. 5 (pp.209–221) &amp; Popesko Figs. 172–176</div>
+        <div className="tb-sub">Miller’s Guide to the Dissection of the Dog (Ch. 5) &amp; Popesko Figs. 172–176</div>
       </div>
 
-      {/* 4 Plate Switcher */}
       <div className="tb-tabs">
         <button className={plate === 'ventral' ? 'active' : ''} onClick={() => setPlate('ventral')}>
-          Fig. 5-5 ฐานกะโหลก
+          {isEn ? 'Fig. 5-5 Ventral Base' : 'Fig. 5-5 ฐานกะโหลก'}
         </button>
         <button className={plate === 'orbit' ? 'active' : ''} onClick={() => setPlate('orbit')}>
-          Fig. 5-4 รูในเบ้าตา
+          {isEn ? 'Fig. 5-4 Orbital Group' : 'Fig. 5-4 เบ้าตา'}
         </button>
         <button className={plate === 'cavity' ? 'active' : ''} onClick={() => setPlate('cavity')}>
-          Fig. 5-14 โพรงสมอง
+          {isEn ? 'Fig. 5-14 Cranial Fossae' : 'Fig. 5-14 โพรงสมอง'}
         </button>
         <button className={plate === 'teeth' ? 'active' : ''} onClick={() => setPlate('teeth')}>
-          Fig. 5-11 ฟัน &amp; ราก
+          {isEn ? 'Fig. 5-11 Dentition' : 'Fig. 5-11 ฟันและรากฟัน'}
         </button>
       </div>
 
-      {/* PLATE 1: INTERACTIVE VENTRAL SKULL MAP (FIG. 5-5) */}
       {plate === 'ventral' && (
         <div className="tb-body">
           <div className="tb-hint">
-            <Crosshair size={13} /> คลิกที่จุดรูบนแผนภาพ 2D ด้านล่างเพื่อ <strong>ซูมกล้อง 3D ไปที่รูจริงทันที</strong> (⭐ = จุดเน้นออกสอบ)
+            <Crosshair size={13} />
+            <span>
+              {isEn
+                ? 'Select any foramen on the 2D ventral diagram to focus the 3D cranium directly onto that anatomical opening.'
+                : 'คลิกที่ตำแหน่งรูเปิดบนแผนภาพ 2 มิติ เพื่อปรับมุมกล้อง 3 มิติไปยังตำแหน่งจริงบนกะโหลกศีรษะโดยอัตโนมัติ'}
+            </span>
           </div>
 
           <div className="schematic-card">
             <svg viewBox="0 0 300 385" className="schematic-svg">
-              {/* Stylized Ventral Canine Skull Silhouette */}
               <path
                 d="M150,18 C178,18 192,42 196,86 C202,126 216,144 238,176 C252,198 256,240 242,276 C228,312 206,336 184,352 C172,362 162,368 150,368 C138,368 128,362 116,352 C94,336 72,312 58,276 C44,240 48,198 62,176 C84,144 98,126 104,86 C108,42 122,18 150,18 Z"
-                fill="rgba(232, 216, 188, 0.1)"
-                stroke="rgba(232, 216, 188, 0.32)"
+                fill="rgba(232, 216, 188, 0.09)"
+                stroke="rgba(232, 216, 188, 0.34)"
                 strokeWidth="1.5"
               />
-              {/* Zygomatic arches */}
               <path
                 d="M84,158 C56,174 52,232 80,268 M216,158 C244,174 248,232 220,268"
                 fill="none"
@@ -85,28 +87,26 @@ export default function TextbookAtlasPanel({
                 strokeWidth="6"
                 strokeLinecap="round"
               />
-              {/* Hard Palate & Choanae */}
               <path
                 d="M118,46 L182,46 L190,148 Q150,136 110,148 Z"
                 fill="rgba(168, 213, 208, 0.12)"
                 stroke="rgba(168, 213, 208, 0.35)"
                 strokeWidth="1"
               />
-              <ellipse cx="150" cy="182" rx="18" ry="28" fill="rgba(5, 8, 14, 0.75)" stroke="rgba(255,255,255,0.18)" />
-              {/* Tympanic Bullae */}
+              <ellipse cx="150" cy="182" rx="18" ry="28" fill="rgba(5, 8, 14, 0.78)" stroke="rgba(255,255,255,0.18)" />
               <ellipse cx="112" cy="296" rx="16" ry="22" fill="rgba(229, 212, 136, 0.18)" stroke="rgba(229, 212, 136, 0.5)" />
               <ellipse cx="188" cy="296" rx="16" ry="22" fill="rgba(229, 212, 136, 0.18)" stroke="rgba(229, 212, 136, 0.5)" />
-              {/* Foramen Magnum */}
               <circle cx="150" cy="356" r="11" fill="rgba(5, 8, 14, 0.85)" stroke="rgba(244, 114, 182, 0.7)" strokeWidth="1.5" />
 
-              {/* Direction indicators */}
-              <text x="150" y="12" textAnchor="middle" fill="#8b9bb4" fontSize="8.5" fontWeight="600">ROSTRAL (ปลายปาก)</text>
-              <text x="150" y="381" textAnchor="middle" fill="#8b9bb4" fontSize="8.5" fontWeight="600">CAUDAL (ท้ายทอย)</text>
+              <text x="150" y="12" textAnchor="middle" fill="#94a3b8" fontSize="8.5" fontWeight="600">
+                {isEn ? 'ROSTRAL' : 'ROSTRAL (ด้านหน้า)'}
+              </text>
+              <text x="150" y="381" textAnchor="middle" fill="#94a3b8" fontSize="8.5" fontWeight="600">
+                {isEn ? 'CAUDAL' : 'CAUDAL (ด้านท้าย)'}
+              </text>
 
-              {/* Clickable Foramen Nodes */}
               {ventralNodes.map((n) => {
                 const isSel = selectedForamenId === n.id;
-                const lx = n.side === 'left' ? 6 : 294;
                 const tx = n.side === 'left' ? 8 : 292;
                 return (
                   <g
@@ -126,7 +126,7 @@ export default function TextbookAtlasPanel({
                       cx={n.x}
                       cy={n.y}
                       r={isSel ? 4.5 : n.star ? 3.5 : 2.8}
-                      fill={isSel ? '#38bdf8' : n.star ? '#fbbf24' : '#94a3b8'}
+                      fill={isSel ? '#38bdf8' : n.star ? '#d4af7a' : '#94a3b8'}
                       stroke="#05070b"
                       strokeWidth="1"
                     />
@@ -138,7 +138,7 @@ export default function TextbookAtlasPanel({
                       fontSize="8.2"
                       fontWeight={isSel || n.star ? '600' : '400'}
                     >
-                      {n.star ? '★ ' : ''}{n.label}
+                      {n.label}
                     </text>
                   </g>
                 );
@@ -147,27 +147,32 @@ export default function TextbookAtlasPanel({
           </div>
 
           <div className="callout-box emerald">
-            <div className="cb-head">👂 หูชั้นกลาง &amp; หูชั้นใน (Miller’s Fig. 5-8, p.212)</div>
+            <div className="cb-head">
+              {isEn ? 'Middle & Inner Ear Osteology (Miller’s Fig. 5-8)' : 'โครงสร้างกระดูกหูชั้นกลางและหูชั้นใน (Miller’s Fig. 5-8)'}
+            </div>
             <p className="read-p-th">
-              • <strong>Tympanic part:</strong> Tympanic bulla + External acoustic meatus + กระดูกหู 3 ชิ้น (<strong>Malleus</strong> ติดแก้วหู → <strong>Incus</strong> → <strong>Stapes</strong> ติด Vestibular window){'\n'}
-              • <strong>Petrous part:</strong> เมื่อเปิด Bulla จะเห็น <strong>Promontory</strong> ที่มี <strong>Cochlear window</strong> และมี <strong>Vestibular window</strong> อยู่ด้านบน; <strong>Mastoid process</strong> เป็นส่วนเดียวของ Petrous ที่โผล่ด้านนอก!
+              {isEn
+                ? '• Tympanic part: Encloses the middle ear cavity and auditory ossicles (Malleus → Incus → Stapes in the vestibular window).\n• Petrous part: Contains the bony labyrinth, promontory (cochlear window), and vestibular window; the mastoid process is the sole external projection of the petrous part.'
+                : '• ส่วน Tympanic part: ห่อหุ้มโพรงหูชั้นกลางและกระดูกหู 3 ชิ้น ได้แก่ Malleus (ยึดติดเยื่อแก้วหู), Incus และ Stapes (สวมบน Vestibular window)\n• ส่วน Petrous part: บรรจุโครงสร้างหูชั้นใน มีส่วนนูน Promontory (ซึ่งมี Cochlear window) และ Vestibular window อยู่ด้านบน โดยมี Mastoid process เป็นส่วนเดียวที่ยื่นออกสู่ภายนอก'}
             </p>
           </div>
         </div>
       )}
 
-      {/* PLATE 2: ORBITAL & PTERYGOPALATINE FORAMINA SEQUENCE (FIG. 5-4) */}
       {plate === 'orbit' && (
         <div className="tb-body">
           <div className="callout-box amber">
             <div className="cb-head">
-              <Sparkles size={14} /> ลำดับ 3 รูท้ายเบ้าตา (Rostral → Caudal · ออกสอบทุกปี!)
+              <Sparkles size={14} />{' '}
+              {isEn
+                ? 'Caudal Orbital Openings (Rostral to Caudal)'
+                : 'ลำดับช่องเปิดท้ายเบ้าตา (เรียงจากด้าน Rostral ไป Caudal)'}
             </div>
             <div className="seq-list">
               {[
-                { id: 'f_optic_canal', num: '1', name: 'Optic canal (Presphenoid)', pass: 'CN II (Optic n.)' },
-                { id: 'f_orbital_fissure', num: '2', name: 'Orbital fissure (Pre/Basisphenoid)', pass: 'CN III, IV, VI, V1 (Ophthalmic)' },
-                { id: 'f_rostral_alar', num: '3', name: 'Rostral alar foramen (Basisphenoid)', pass: 'Maxillary a. + CN V2 (จาก Round f.)' },
+                { id: 'f_optic_canal', num: '1', name: 'Optic canal (Presphenoid)', pass: 'Optic nerve (CN II) & internal ophthalmic artery' },
+                { id: 'f_orbital_fissure', num: '2', name: 'Orbital fissure (Presphenoid / Basisphenoid)', pass: 'CN III, CN IV, CN VI, and Ophthalmic nerve (CN V1)' },
+                { id: 'f_rostral_alar', num: '3', name: 'Rostral alar foramen (Basisphenoid)', pass: 'Maxillary artery & Maxillary nerve (CN V2 via round foramen)' },
               ].map((s) => (
                 <button key={s.id} className="seq-btn" onClick={() => jumpForamen(s.id)}>
                   <span className="lm-num">{s.num}</span>
@@ -181,13 +186,39 @@ export default function TextbookAtlasPanel({
           </div>
 
           <div className="read-block">
-            <h4 className="read-label">กลุ่มรูใน Pterygopalatine Fossa (ด้านหน้าเบ้าตา · Fig. 5-4)</h4>
+            <h4 className="read-label">
+              {isEn ? 'Pterygopalatine Fossa Foramina (Fig. 5-4)' : 'กลุ่มรูเปิดในแอ่ง Pterygopalatine Fossa (Fig. 5-4)'}
+            </h4>
             <div className="clean-card-list">
               {[
-                { id: 'f_lacrimal', title: 'Fossa for lacrimal sac → Nasolacrimal canal', note: 'อยู่บนสุด (เหนือ Maxillary foramen) บนกระดูก Lacrimal' },
-                { id: 'f_maxillary', title: 'Maxillary foramen (Rostrolateral)', note: 'ทางเข้าด้านท้ายของ Infraorbital canal (CN V2, a., v.) → ออกที่ Infraorbital foramen เหนือ P3' },
-                { id: 'f_sphenopalatine', title: 'Sphenopalatine foramen (อยู่ด้าน Dorsal)', note: 'Sphenopalatine a./v. + Caudal nasal n. เข้าสู่โพรงจมูก' },
-                { id: 'f_caudal_palatine', title: 'Caudal palatine foramen (อยู่ด้าน Ventral)', note: 'Major palatine a./v./n. เข้า Palatine canal → โผล่ที่ Major palatine f. บนเพดานแข็ง' },
+                {
+                  id: 'f_lacrimal',
+                  title: 'Fossa for lacrimal sac → Nasolacrimal canal',
+                  note: isEn
+                    ? 'Located on the lacrimal bone dorsal to the maxillary foramen; transmits the nasolacrimal duct.'
+                    : 'ตั้งอยู่บนกระดูก Lacrimal เหนือต่อ Maxillary foramen เป็นทางผ่านของท่อน้ำตา (Nasolacrimal duct)',
+                },
+                {
+                  id: 'f_maxillary',
+                  title: 'Maxillary foramen (Rostrolateral)',
+                  note: isEn
+                    ? 'Caudal entrance to the infraorbital canal transmitting the infraorbital nerve (CN V2), artery, and vein.'
+                    : 'ช่องทางเข้าด้านท้ายของ Infraorbital canal เป็นทางผ่านของเส้นประสาทและหลอดเลือด Infraorbital (CN V2)',
+                },
+                {
+                  id: 'f_sphenopalatine',
+                  title: 'Sphenopalatine foramen (Dorsal)',
+                  note: isEn
+                    ? 'Positioned dorsal to the caudal palatine foramen; transmits the caudal nasal nerve and sphenopalatine vessels.'
+                    : 'ตั้งอยู่ด้านบน (Dorsal) ต่อ Caudal palatine foramen เป็นทางผ่านของ Caudal nasal nerve และหลอดเลือด Sphenopalatine',
+                },
+                {
+                  id: 'f_caudal_palatine',
+                  title: 'Caudal palatine foramen (Ventral)',
+                  note: isEn
+                    ? 'Positioned ventral to the sphenopalatine foramen; conducts the major palatine nerve and vessels to the hard palate.'
+                    : 'ตั้งอยู่ด้านล่าง (Ventral) ต่อ Sphenopalatine foramen นำเส้นประสาทและหลอดเลือด Major palatine สู่เพดานแข็ง',
+                },
               ].map((item) => (
                 <button key={item.id} className="foramen-read-card" onClick={() => jumpForamen(item.id)}>
                   <div className="frc-en">{item.title}</div>
@@ -199,77 +230,61 @@ export default function TextbookAtlasPanel({
         </div>
       )}
 
-      {/* PLATE 3: CRANIAL CAVITY 3 FOSSAE & INTERNAL FORAMINA (FIGS. 5-14 & 5-15) */}
       {plate === 'cavity' && (
         <div className="tb-body">
           <button className="primary-btn" onClick={onOpenSagittalView}>
-            <Scissors size={14} /> เปิดโหมดผ่ากลาง CT (Sagittal Cut) ดูโพรงสมองใน 3D
+            <Scissors size={14} />{' '}
+            {isEn ? 'Enable Median Sagittal Section in 3D' : 'เปิดภาพตัดแบ่งแนวกลางลำตัว (Sagittal Section)'}
           </button>
 
           <div className="clean-card-list">
             <div className="landmark-item">
-              <div className="lm-en">1. Rostral Cranial Fossa (หน้าต่อ Optic canal)</div>
+              <div className="lm-en">1. Rostral Cranial Fossa</div>
               <p className="lm-desc" style={{ paddingLeft: 0 }}>
-                พื้น = Presphenoid + <strong>Cribriform plate</strong> (CN I) · รองรับ Olfactory bulbs &amp; Rostral frontal lobes
+                {isEn
+                  ? 'Rostral to the optic canals. Floor formed by presphenoid and cribriform plate (CN I); houses the olfactory bulbs and rostral frontal lobes.'
+                  : 'อยู่ด้านหน้าต่อ Optic canals พื้นประกอบด้วยกระดูก Presphenoid และแผ่น Cribriform plate (CN I) รองรับ Olfactory bulbs และสมองกลีบหน้า'}
               </p>
             </div>
             <div className="landmark-item">
-              <div className="lm-en">2. Middle Cranial Fossa (Optic canal → Petrosal crest &amp; Dorsum sellae)</div>
+              <div className="lm-en">2. Middle Cranial Fossa</div>
               <p className="lm-desc" style={{ paddingLeft: 0 }}>
-                กว้างที่สุด! มี <strong>Sella turcica (Hypophyseal fossa)</strong> รองรับต่อมใต้สมอง และรู Optic canal → Orbital fissure → <strong>Round foramen (CN V2)</strong> → <strong>Oval foramen (CN V3 + Middle meningeal a.)</strong>
+                {isEn
+                  ? 'Extends from optic canals to petrosal crests and dorsum sellae. Contains the sella turcica (hypophyseal fossa), orbital fissure, round foramen (CN V2), and oval foramen (CN V3).'
+                  : 'ครอบคลุมจาก Optic canals ถึง Petrosal crests และ Dorsum sellae ประกอบด้วย Sella turcica (แอ่งต่อมใต้สมอง), Orbital fissure, Round foramen (CN V2) และ Oval foramen (CN V3)'}
               </p>
             </div>
             <div className="landmark-item">
-              <div className="lm-en">3. Caudal Cranial Fossa (Petrosal crest → Foramen magnum)</div>
+              <div className="lm-en">3. Caudal Cranial Fossa</div>
               <p className="lm-desc" style={{ paddingLeft: 0 }}>
-                พื้น = Basioccipital + Petrous temporal · รองรับ Cerebellum, Pons, Medulla · มี <strong>Tentorium osseum</strong> กั้นด้านบน
+                {isEn
+                  ? 'Extends from petrosal crests to foramen magnum. Houses the cerebellum, pons, and medulla oblongata beneath the tentorium osseum.'
+                  : 'ครอบคลุมจาก Petrosal crests ถึง Foramen magnum รองรับสมองน้อย (Cerebellum), Pons และ Medulla oblongata โดยมี Tentorium osseum กั้นด้านบน'}
               </p>
-            </div>
-          </div>
-
-          <div className="read-block">
-            <h4 className="read-label">รูเปิดด้านในโพรงสมอง (คลิกเพื่อส่องใน Sagittal 3D)</h4>
-            <div className="clean-card-list">
-              {[
-                { id: 'f_trigeminal_canal', title: 'Canal for trigeminal nerve', note: 'ปลายหน้า Petrous temporal — ที่อยู่ของ Trigeminal ganglion' },
-                { id: 'f_internal_acoustic', title: 'Internal acoustic meatus', note: 'ทางผ่านของ CN VII (Facial) & CN VIII (Vestibulocochlear)' },
-                { id: 'f_jugular', title: 'Jugular foramen', note: 'CN IX, X, XI + Sigmoid venous sinus (ออกภายนอกทาง Tympano-occipital fissure)' },
-                { id: 'f_hypoglossal', title: 'Hypoglossal canal', note: 'CN XII (Hypoglossal nerve)' },
-                { id: 'f_condyloid_canal', title: 'Condyloid canal', note: 'อยู่ด้าน Dorsal ต่อ Hypoglossal canal — ทางผ่าน Venous sinus' },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  className="foramen-read-card"
-                  onClick={() => {
-                    onOpenSagittalView();
-                    jumpForamen(item.id);
-                  }}
-                >
-                  <div className="frc-en">{item.title}</div>
-                  <div className="frc-clin">{item.note}</div>
-                </button>
-              ))}
             </div>
           </div>
 
           <div className="callout-box emerald">
-            <div className="cb-head">🩸 เส้นทางหลอดเลือดดำโพรงสมอง (Venous Sinus · p.221)</div>
+            <div className="cb-head">
+              {isEn ? 'Cranial Venous Sinus Pathway (p. 221)' : 'เส้นทางระบายเลือดดำภายในโพรงสมอง (p. 221)'}
+            </div>
             <p className="read-p-th">
-              Dorsal sagittal sinus → <strong>Transverse canal</strong> → <strong>Transverse groove</strong> → <strong>Temporal sinus</strong> → ออกทาง <strong>Retroarticular foramen</strong> (Emissary v.) → Maxillary vein
+              Dorsal sagittal sinus → <strong>Transverse canal</strong> → <strong>Transverse groove</strong> → <strong>Temporal sinus</strong> → <strong>Retroarticular foramen</strong> (Emissary vein) → Maxillary vein
             </p>
           </div>
         </div>
       )}
 
-      {/* PLATE 4: TOOTH ROOTS & DENTAL FORMULA CHEAT SHEET (FIG. 5-11) */}
       {plate === 'teeth' && (
         <div className="tb-body">
           <div className="callout-box amber">
-            <div className="cb-head">🦷 สูตรฟันสุนัข (Miller’s p.219)</div>
+            <div className="cb-head">
+              {isEn ? 'Canine Dental Formulas (Miller’s p. 219)' : 'สูตรฟันสุนัขตามตำรากายวิภาคศาสตร์ (Miller’s p. 219)'}
+            </div>
             <p className="read-p-th">
-              • <strong>ฟันถาวร (42 ซี่):</strong> <code>2 × (I 3/3, C 1/1, P 4/4, M 2/3)</code> ขึ้นครบ 6–7 เดือน{'\n'}
-              • <strong>ฟันน้ำนม (28 ซี่):</strong> <code>2 × (i 3/3, c 1/1, p 3/3)</code> ขึ้น 4–8 สัปดาห์{'\n'}
-              • <strong>ไม่มีฟันน้ำนมนำมาก่อน:</strong> P1 และฟันกราม M ทุกซี่!
+              {isEn
+                ? '• Permanent (42 teeth): 2 × (I 3/3, C 1/1, P 4/4, M 2/3) — complete by 6–7 months.\n• Deciduous (28 teeth): 2 × (i 3/3, c 1/1, p 3/3) — erupts at 4–8 weeks.\n• Note: P1 and all molar teeth have no deciduous predecessors.'
+                : '• ฟันถาวร (42 ซี่): 2 × (I 3/3, C 1/1, P 4/4, M 2/3) — ขึ้นครบเมื่ออายุ 6–7 เดือน\n• ฟันน้ำนม (28 ซี่): 2 × (i 3/3, c 1/1, p 3/3) — ขึ้นช่วงอายุ 4–8 สัปดาห์\n• หมายเหตุ: ฟันกรามน้อยซี่ที่ 1 (P1) และฟันกราม (Molars) ทุกซี่ไม่มีฟันน้ำนมนำมาก่อน'}
             </p>
           </div>
 
@@ -277,9 +292,9 @@ export default function TextbookAtlasPanel({
             <table className="dental-table">
               <thead>
                 <tr>
-                  <th>ซี่ฟัน</th>
-                  <th>บน (Upper)</th>
-                  <th>ล่าง (Lower)</th>
+                  <th>{isEn ? 'Tooth Group' : 'กลุ่มฟัน'}</th>
+                  <th>{isEn ? 'Maxillary' : 'ขากรรไกรบน'}</th>
+                  <th>{isEn ? 'Mandibular' : 'ขากรรไกรล่าง'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -289,8 +304,12 @@ export default function TextbookAtlasPanel({
                       <div className="dt-name">{row.tooth}</div>
                       <div className="dt-note">{row.note}</div>
                     </td>
-                    <td className={row.upper.includes('3') ? 'dt-hi' : ''}>{row.upper}</td>
-                    <td className={row.lower.includes('⭐') ? 'dt-hi' : ''}>{row.lower}</td>
+                    <td className={row.upper.includes('3') ? 'dt-hi' : ''}>
+                      {isEn ? row.upper.replace('ราก', 'roots').replace('ไม่มี (—)', 'None') : row.upper}
+                    </td>
+                    <td className={row.lower.includes('⭐') ? 'dt-hi' : ''}>
+                      {isEn ? row.lower.replace('ราก', 'roots') : row.lower}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -298,12 +317,13 @@ export default function TextbookAtlasPanel({
           </div>
 
           <div className="callout-box emerald">
-            <div className="cb-head">📐 ชื่อพื้นผิวของฟัน (Tooth Surfaces · p.219)</div>
+            <div className="cb-head">
+              {isEn ? 'Dental Surface Nomenclature (p. 219)' : 'คำศัพท์เรียกพื้นผิวของฟัน (Dental Surfaces)'}
+            </div>
             <p className="read-p-th">
-              • <strong>Vestibular:</strong> ด้านนอกติดแก้ม/ริมฝีปาก{'\n'}
-              • <strong>Lingual / Palatine:</strong> ด้านในติดลิ้น (ล่าง) / ติดเพดานปาก (บน){'\n'}
-              • <strong>Mesial / Distal:</strong> ด้านชิดแนวกลางเข้าหา I1 / ด้านไกลออกไป{'\n'}
-              • <strong>Occlusal (Masticating):</strong> ด้านบดเคี้ยวที่สบกับฟันตรงข้าม
+              {isEn
+                ? '• Vestibular: Outer surface facing lips/cheeks.\n• Lingual / Palatine: Inner surface facing tongue (lower) or palate (upper).\n• Mesial / Distal: Contact surfaces toward or away from the first incisor (I1).\n• Occlusal: Masticating surface facing the opposing dental arch.'
+                : '• Vestibular surface: พื้นผิวด้านนอกชิดแก้มและริมฝีปาก\n• Lingual / Palatine surface: พื้นผิวด้านในชิดลิ้น (ฟันล่าง) หรือชิดเพดานปาก (ฟันบน)\n• Mesial / Distal surface: ด้านประชิดที่หันเข้าหาหรือหันออกจากฟันตัดซี่ที่ 1 (I1)\n• Occlusal surface: พื้นผิวด้านบดเคี้ยวที่สบกับฟันคู่ตรงข้าม'}
             </p>
           </div>
         </div>
