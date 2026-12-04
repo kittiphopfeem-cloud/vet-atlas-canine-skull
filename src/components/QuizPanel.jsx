@@ -187,7 +187,7 @@ export default function QuizPanel({
               (<em>{targetBone.latin}</em>)
             </p>
           )}
-          <p className="quiz-exp">{q.explanationTh}</p>
+          <p className="quiz-exp">{isEn ? (q.explanationEn || q.explanationTh) : q.explanationTh}</p>
           <div className="quiz-next-row">
             {targetBone && (
               <button className="ghost-btn" onClick={() => onFocusBone(targetBone.id)}>

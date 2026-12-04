@@ -65,14 +65,11 @@ export default function VetAiTutor({ lang, selectedBoneId }) {
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      text: isEn
-        ? 'Welcome to the Veterinary Osteology Assistant. Select any bone on the 3D cranium to inquire about landmarks, foramina, dental formulas, or clinical significance.'
-        : 'ยินดีต้อนรับสู่ผู้ช่วยศึกษากายวิภาคศาสตร์สัตวแพทย์ ท่านสามารถคลิกเลือกกระดูกบนโมเดล 3 มิติ เพื่อสอบถามเกี่ยวกับจุดสังเกตกระดูก รูเปิดเส้นประสาท สูตรฟัน หรือความสำคัญทางคลินิก',
-    },
-  ]);
+  const welcomeMsg = isEn
+    ? 'Welcome to the Veterinary Osteology Assistant. Select any bone on the 3D cranium to inquire about landmarks, foramina, dental formulas, or clinical significance.'
+    : 'ยินดีต้อนรับสู่ผู้ช่วยศึกษากายวิภาคศาสตร์สัตวแพทย์ ท่านสามารถคลิกเลือกกระดูกบนโมเดล 3 มิติ เพื่อสอบถามเกี่ยวกับจุดสังเกตกระดูก รูเปิดเส้นประสาท สูตรฟัน หรือความสำคัญทางคลินิก';
+  const [messages, setMessages] = useState([]);
+  const displayMessages = messages.length > 0 ? messages : [{ role: 'assistant', text: welcomeMsg }];
 
   const ask = async (promptText) => {
     const trimmed = promptText.trim();
@@ -179,7 +176,7 @@ export default function VetAiTutor({ lang, selectedBoneId }) {
       )}
 
       <div className="ai-messages">
-        {messages.map((m, idx) => (
+        {displayMessages.map((m, idx) => (
           <div key={idx} className={`ai-msg ${m.role}`}>
             <div className="ai-msg-icon">
               {m.role === 'assistant' ? <Bot size={14} /> : <User size={14} />}

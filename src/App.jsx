@@ -668,7 +668,12 @@ export default function App() {
                     <span className="fh-label">{ui.lblPassages}</span>
                     <p>{selectedForamen.passes}</p>
                   </div>
-                  {!isEn && <p className="foramen-hero-clin">{selectedForamen.clinicalTh}</p>}
+                  {lang !== 'en' && <p className="foramen-hero-clin">{selectedForamen.clinicalTh}</p>}
+                  {lang !== 'th' && selectedForamen.clinicalEn && (
+                    <p className={isEn ? 'foramen-hero-clin' : 'read-p-en'}>
+                      {selectedForamen.clinicalEn}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -802,7 +807,10 @@ export default function App() {
                               <div className="frc-pass">
                                 <strong>{ui.lblPassages}:</strong> {f.passes}
                               </div>
-                              {!isEn && <div className="frc-clin">{f.clinicalTh}</div>}
+                              {lang !== 'en' && <div className="frc-clin">{f.clinicalTh}</div>}
+                              {lang !== 'th' && f.clinicalEn && (
+                                <div className="frc-clin">{f.clinicalEn}</div>
+                              )}
                             </button>
                           ))}
                         </div>

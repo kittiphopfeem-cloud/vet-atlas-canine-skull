@@ -184,7 +184,10 @@ export default function SkullViewer3D({
     setLoadState({
       loading: true,
       progress: 12,
-      text: 'กำลังโหลด Cornell Micro-CT แยกกระดูก 22 ชิ้น (รูชัดระดับ 0.45 mm)...',
+      text:
+        propsRef.current.lang === 'en'
+          ? 'Loading Cornell Micro-CT 22-Bone Canine Skull...'
+          : 'กำลังโหลดโมเดล Micro-CT กะโหลกสุนัขแยก 22 ชิ้น (Cornell)...',
       error: null,
     });
 
@@ -862,12 +865,13 @@ export default function SkullViewer3D({
           <div className="hrct-loading-card">
             <div className="hrct-spinner" />
             <div className="hrct-loading-title">
-              {loadState.text || 'กำลังโหลดโมเดล Micro-CT...'}
+              {loadState.text ||
+                (lang === 'en' ? 'Loading 3D Micro-CT Model...' : 'กำลังโหลดโมเดล Micro-CT 3 มิติ...')}
             </div>
             <div className="hrct-progress-bar">
               <div style={{ width: `${Math.max(10, loadState.progress)}%` }} />
             </div>
-            <div className="hrct-loading-sub">Cornell University CUHL 9 · 584,291 Triangles</div>
+            <div className="hrct-loading-sub">Cornell University CUHL 9 · 738,202 Triangles</div>
           </div>
         </div>
       )}
@@ -875,7 +879,9 @@ export default function SkullViewer3D({
       {loadState.error && (
         <div className="hrct-loading-overlay">
           <div className="hrct-loading-card">
-            <div className="hrct-loading-title">ไม่สามารถโหลดไฟล์โมเดลได้</div>
+            <div className="hrct-loading-title">
+              {lang === 'en' ? 'Unable to load 3D model' : 'ไม่สามารถโหลดไฟล์โมเดลได้'}
+            </div>
             <div className="hrct-loading-sub">{loadState.error}</div>
           </div>
         </div>
@@ -920,7 +926,7 @@ export default function SkullViewer3D({
                     if (item.isForamen) onSelectForamen(item);
                     else onSelectLandmark(item);
                   }}
-                  title={`${item.en} (${item.th})`}
+                  title={lang === 'en' ? item.en : lang === 'th' ? item.th : `${item.en} (${item.th})`}
                 >
                   <span className="pin-core" />
                 </button>
@@ -955,9 +961,10 @@ export default function SkullViewer3D({
         >
           <span className="hover-swatch" style={{ backgroundColor: hoveredInfo.color }} />
           <div>
-            <div className="hover-en">{hoveredInfo.en}</div>
+            <div className="hover-en">{lang === 'th' ? hoveredInfo.th : hoveredInfo.en}</div>
             <div className="hover-th">
-              {hoveredInfo.th} · <em>{hoveredInfo.latin}</em>
+              {lang === 'both' ? `${hoveredInfo.th} · ` : ''}
+              <em>{hoveredInfo.latin}</em>
             </div>
           </div>
         </div>

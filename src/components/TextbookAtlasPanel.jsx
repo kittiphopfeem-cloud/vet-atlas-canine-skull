@@ -302,13 +302,13 @@ export default function TextbookAtlasPanel({
                   <tr key={idx}>
                     <td>
                       <div className="dt-name">{row.tooth}</div>
-                      <div className="dt-note">{row.note}</div>
+                      <div className="dt-note">{isEn ? (row.noteEn || row.note) : row.note}</div>
                     </td>
                     <td className={row.upper.includes('3') ? 'dt-hi' : ''}>
-                      {isEn ? row.upper.replace('ราก', 'roots').replace('ไม่มี (—)', 'None') : row.upper}
+                      {isEn ? (row.upperEn || row.upper) : row.upper}
                     </td>
                     <td className={row.lower.includes('⭐') ? 'dt-hi' : ''}>
-                      {isEn ? row.lower.replace('ราก', 'roots') : row.lower}
+                      {isEn ? (row.lowerEn || row.lower) : row.lower}
                     </td>
                   </tr>
                 ))}
