@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Eye,
@@ -23,6 +23,10 @@ import {
   ChevronDown,
   ChevronUp,
   Layers,
+  SunMedium,
+  ScanEye,
+  Contrast,
+  Tag,
 } from 'lucide-react';
 import SkullViewer3D from './components/SkullViewer3D';
 import QuizPanel from './components/QuizPanel';
@@ -34,7 +38,6 @@ import {
   SKULL_LANDMARKS,
   SKULL_FORAMINA,
   CAMERA_PRESETS,
-  QUIZ_QUESTIONS,
 } from './data/canineSkullData';
 import { getUiText } from './data/uiStrings';
 
@@ -45,6 +48,15 @@ const FORAMEN_GROUPS = [
   { id: 'cranial_base', en: 'Cranial Base (Sphenoid)', th: 'ฐานกะโหลกศีรษะ (Fig. 5-5)' },
   { id: 'caudal', en: 'Temporal & Occipital', th: 'กระดูกขมับและท้ายทอย (CN VII–XII)' },
   { id: 'internal', en: 'Cranial Cavity (Sagittal)', th: 'ภายในโพรงสมอง (ตัดแนวกลาง Fig. 5-14)' },
+];
+
+const CLINICAL_QUICK_IDS = [
+  { type: 'foramen', id: 'f_infraorbital', shortEn: 'Infraorbital f.', shortTh: 'Infraorbital f.' },
+  { type: 'foramen', id: 'f_optic_canal', shortEn: 'Optic canal', shortTh: 'Optic canal' },
+  { type: 'foramen', id: 'f_oval', shortEn: 'Oval f.', shortTh: 'Oval f.' },
+  { type: 'foramen', id: 'f_mental_middle', shortEn: 'Mental f.', shortTh: 'Mental f.' },
+  { type: 'foramen', id: 'f_foramen_magnum', shortEn: 'Foramen magnum', shortTh: 'Foramen magnum' },
+  { type: 'landmark', id: 'lm_tympanic_bulla', shortEn: 'Tympanic bulla', shortTh: 'Tympanic bulla' },
 ];
 
 export default function App() {
@@ -73,21 +85,27 @@ export default function App() {
   const [explodeAmount, setExplodeAmount] = useState(0);
   const [sagittalCut, setSagittalCut] = useState(false);
   const [labelMode, setLabelMode] = useState('pins');
+  const [lastNonOffLabelMode, setLastNonOffLabelMode] = useState('pins');
   const [showPlanes, setShowPlanes] = useState({
     median: false,
     transverse: false,
     dorsal: false,
   });
 
+  // New Medical Rendering, X-Ray, Detail Enhance, Raking Light & Quiz Bell-Ringer State
+  const [ghostMode, setGhostMode] = useState(false);
+  const [detailEnhance, setDetailEnhance] = useState(false);
+  const [lightAngleDeg, setLightAngleDeg] = useState(42);
+  const [aoEnabled, setAoEnabled] = useState(true);
+  const [quizStation, setQuizStation] = useState(null);
+
   const [cameraCommand, setCameraCommand] = useState(null);
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [lastPickedBoneId, setLastPickedBoneId] = useState(null);
   const [customModel, setCustomModel] = useState(null);
   const fileInputRef = useRef(null);
 
   const ui = getUiText(lang);
   const isEn = lang === 'en';
-  const quizPickMode = rightTab === 'quiz' && QUIZ_QUESTIONS[quizIndex]?.type === 'pick3d';
+  const quizModeActive = rightTab === 'quiz';
 
   const selectedBone = selectedBoneId ? SKULL_BONES[selectedBoneId] : null;
   const selectedLandmark = selectedLandmarkId
@@ -101,6 +119,70 @@ export default function App() {
     if (!selectedBoneId) return [];
     return SKULL_FORAMINA.filter((f) => f.boneId === selectedBoneId);
   }, [selectedBoneId]);
+
+  const setLabelModeClean = (mode) => {
+    setLabelMode(mode);
+    if (mode !== 'off') setLastNonOffLabelMode(mode);
+  };
+
+  const toggleLabelsQuick = () => {
+    if (labelMode === 'off') {
+      setLabelMode(lastNonOffLabelMode || 'pins');
+    } else {
+      setLastNonOffLabelMode(labelMode);
+      setLabelMode('off');
+    }
+  };
+
+  const toggleQuizMode = () => {
+    if (quizModeActive) {
+      setRightTab('inspect');
+      setQuizStation(null);
+      setHideMandible(false);
+      setHideZygomatic(false);
+      setSagittalCut(false);
+    } else {
+      setRightTab('quiz');
+      setRightOpen(true);
+      if (isCompactScreen()) setLeftOpen(false);
+    }
+  };
+
+  const handleFocusQuizStation = useCallback((station) => {
+    setQuizStation(station);
+    if (!station) return;
+    setIsolatedBoneId(null);
+    setExplodeAmount(0);
+    setGhostMode(false);
+
+    if (station.kind === 'foramen') {
+      if (station.region === 'internal') {
+        setSagittalCut(true);
+        setHideMandible(false);
+        setHideZygomatic(false);
+      } else if (station.region === 'orbital' || station.region === 'cranial_base') {
+        setSagittalCut(false);
+        setHideZygomatic(true);
+        setHideMandible(true);
+      } else if (station.region === 'palatal') {
+        setSagittalCut(false);
+        setHideZygomatic(false);
+        setHideMandible(true);
+      } else {
+        setSagittalCut(false);
+        setHideZygomatic(false);
+        setHideMandible(false);
+      }
+    } else {
+      setSagittalCut(station.region === 'sagittal');
+      setHideZygomatic(false);
+      setHideMandible(station.landmarkId === 'lm_tympanic_bulla');
+    }
+
+    if (station.cameraView) {
+      setCameraCommand({ ...station.cameraView, ts: Date.now() });
+    }
+  }, []);
 
   const toggleLeft = () => {
     setLeftOpen((v) => {
@@ -145,7 +227,7 @@ export default function App() {
       const items = SKULL_FORAMINA.filter((f) => {
         if (f.region !== grp.id) return false;
         if (!q) return true;
-        return `${f.en} ${f.th} ${f.latin} ${f.passes} ${f.clinicalTh}`
+        return `${f.en} ${f.th} ${f.latin} ${f.passes} ${f.clinicalTh} ${f.clinicalEn || ''}`
           .toLowerCase()
           .includes(q);
       });
@@ -154,11 +236,11 @@ export default function App() {
   }, [searchQuery]);
 
   const handleSelectBone = (boneId) => {
+    if (quizModeActive) return;
     setSelectedBoneId(boneId);
     setSelectedLandmarkId(null);
     setSelectedForamenId(null);
     if (!isCompactScreen()) setRightOpen(true);
-    if (quizPickMode) setLastPickedBoneId(boneId);
   };
 
   const handleSelectLandmark = (lm) => {
@@ -167,7 +249,15 @@ export default function App() {
     setSelectedForamenId(null);
     setRightOpen(true);
     if (isCompactScreen()) setLeftOpen(false);
-    if (rightTab === 'quiz') setRightTab('inspect');
+    if (rightTab === 'quiz') {
+      setRightTab('inspect');
+      setQuizStation(null);
+    }
+    if (lm.group === 'sagittal') setSagittalCut(true);
+    if (lm.attachedToJaw) setHideMandible(false);
+    if (lm.cameraView) {
+      setCameraCommand({ ...lm.cameraView, ts: Date.now() });
+    }
   };
 
   const handleSelectForamen = (f) => {
@@ -175,9 +265,12 @@ export default function App() {
     setSelectedForamenId(f.id);
     setSelectedLandmarkId(null);
     setStudySection('foramina');
+    setRightOpen(true);
     if (isCompactScreen()) setLeftOpen(false);
-    else setRightOpen(true);
-    if (rightTab === 'quiz') setRightTab('inspect');
+    if (rightTab === 'quiz') {
+      setRightTab('inspect');
+      setQuizStation(null);
+    }
 
     if (f.region === 'internal') {
       setSagittalCut(true);
@@ -194,9 +287,25 @@ export default function App() {
     }
   };
 
+  const handleQuickClinicalTarget = (entry) => {
+    if (entry.type === 'foramen') {
+      const f = SKULL_FORAMINA.find((x) => x.id === entry.id);
+      if (f) {
+        setLabelModeClean('foramina');
+        handleSelectForamen(f);
+      }
+    } else {
+      const lm = SKULL_LANDMARKS.find((x) => x.id === entry.id);
+      if (lm) {
+        setLabelModeClean('pins');
+        handleSelectLandmark(lm);
+      }
+    }
+  };
+
   const openSagittalCavityView = () => {
     setSagittalCut(true);
-    setLabelMode('foramina');
+    setLabelModeClean('foramina');
     if (isCompactScreen()) setRightOpen(false);
     setCameraCommand({ pos: [7.6, 0.45, -0.35], target: [0.1, 0.1, -0.75], ts: Date.now() });
   };
@@ -206,6 +315,7 @@ export default function App() {
     if (!b) return;
     setSelectedBoneId(boneId);
     setSelectedForamenId(null);
+    setSelectedLandmarkId(null);
     if (isCompactScreen()) setLeftOpen(false);
     else setRightOpen(true);
     if (b.cameraView) {
@@ -215,8 +325,8 @@ export default function App() {
 
   const switchLeftTab = (tab) => {
     setLeftTab(tab);
-    if (tab === 'foramina') setLabelMode('foramina');
-    else if (labelMode === 'foramina') setLabelMode('pins');
+    if (tab === 'foramina') setLabelModeClean('foramina');
+    else if (labelMode === 'foramina') setLabelModeClean('pins');
   };
 
   const resetAll = () => {
@@ -227,11 +337,18 @@ export default function App() {
     setJawOpenDeg(4);
     setExplodeAmount(0);
     setSagittalCut(false);
+    setGhostMode(false);
+    setDetailEnhance(false);
+    setLightAngleDeg(42);
     setShowPlanes({ median: false, transverse: false, dorsal: false });
     setCustomModel(null);
     setSelectedForamenId(null);
     setSelectedLandmarkId(null);
-    setCameraCommand({ pos: [9.0, 1.35, 3.6], target: [0, 0.0, 0.0], ts: Date.now() });
+    if (quizModeActive) {
+      setRightTab('inspect');
+      setQuizStation(null);
+    }
+    setCameraCommand({ pos: [10.0, 1.3, 4.1], target: [0, -0.05, 0.2], ts: Date.now() });
   };
 
   const handleFileUpload = (e) => {
@@ -239,7 +356,11 @@ export default function App() {
     if (!file) return;
     const ext = file.name.split('.').pop().toLowerCase();
     if (!['glb', 'gltf', 'stl'].includes(ext)) {
-      alert(isEn ? 'Supported formats: .glb, .gltf, or .stl' : 'รองรับเฉพาะไฟล์ 3 มิติ นามสกุล .glb, .gltf หรือ .stl');
+      alert(
+        isEn
+          ? 'Supported formats: .glb, .gltf, or .stl'
+          : 'รองรับเฉพาะไฟล์ 3 มิติ นามสกุล .glb, .gltf หรือ .stl'
+      );
       return;
     }
     setCustomModel({ url: URL.createObjectURL(file), ext, name: file.name });
@@ -273,11 +394,17 @@ export default function App() {
           showPlanes={showPlanes}
           cameraCommand={cameraCommand}
           customModelUrl={customModel}
-          quizPickMode={quizPickMode}
+          quizModeActive={quizModeActive}
+          quizStation={quizStation}
+          ghostMode={ghostMode}
+          detailEnhance={detailEnhance}
+          lightAngleDeg={lightAngleDeg}
+          aoEnabled={aoEnabled}
+          onAutoDisableAo={() => setAoEnabled(false)}
         />
       </div>
 
-      {/* FLOATING BIOMEDICAL TOP HEADER */}
+      {/* FLOATING BIOMEDICAL TOP TOOLBAR */}
       <header className="hud-top">
         <div className="hud-cluster">
           <button
@@ -298,39 +425,91 @@ export default function App() {
           </div>
         </div>
 
-        {/* Center Segmented Controls */}
+        {/* Center Study, Rendering & Visibility Controls */}
         <div className="hud-cluster center">
           <div className="pill-group">
-            <button className={renderMode === 'ct' ? 'active' : ''} onClick={() => setRenderMode('ct')}>
+            <button
+              className={renderMode === 'ct' ? 'active' : ''}
+              onClick={() => setRenderMode('ct')}
+            >
               {ui.modeCt}
             </button>
-            <button className={renderMode === 'atlas' ? 'active' : ''} onClick={() => setRenderMode('atlas')}>
+            <button
+              className={renderMode === 'atlas' ? 'active' : ''}
+              onClick={() => setRenderMode('atlas')}
+            >
               {ui.modeAtlas}
             </button>
           </div>
 
+          {/* High-Contrast Suture/Foramina Enhance + X-Ray + Mandible Quick Toggles */}
           <div className="pill-group">
-            <button className={labelMode === 'pins' ? 'active' : ''} onClick={() => setLabelMode('pins')}>
+            <button
+              className={detailEnhance ? 'active accent-amber' : ''}
+              onClick={() => setDetailEnhance((v) => !v)}
+              title={
+                isEn
+                  ? 'High-Contrast Suture & Foramina Enhance'
+                  : 'เน้นความคมชัดของร่องประสานกระดูกและรูเปิด'
+              }
+            >
+              <Contrast size={13} /> {ui.btnDetailEnhance}
+            </button>
+            <button
+              className={ghostMode ? 'active accent-cyan' : ''}
+              onClick={() => setGhostMode((v) => !v)}
+              title={isEn ? 'Semi-transparent Ghost / X-Ray Mode' : 'โหมดกระดูกโปร่งแสงเห็นโครงสร้างภายใน'}
+            >
+              <ScanEye size={13} /> {ui.btnGhostMode}
+            </button>
+            <button
+              className={hideMandible ? 'active' : ''}
+              onClick={() => setHideMandible((v) => !v)}
+              title={hideMandible ? ui.lblShowJaw : ui.lblHideJaw}
+            >
+              {hideMandible ? <EyeOff size={13} /> : <Eye size={13} />} {ui.btnToggleJaw}
+            </button>
+          </div>
+
+          {/* Clean Label / Pin Switcher + 1-Click Toggle */}
+          <div className="pill-group">
+            <button
+              className={labelMode !== 'off' ? 'active' : ''}
+              onClick={toggleLabelsQuick}
+              title={isEn ? 'Toggle Labels / Pins On or Off' : 'เปิด/ปิดหมุดและป้ายชื่อในคลิกเดียว'}
+            >
+              <Tag size={12} />
+            </button>
+            <button
+              className={labelMode === 'pins' ? 'active' : ''}
+              onClick={() => setLabelModeClean('pins')}
+            >
               {ui.labelPins}
             </button>
             <button
               className={labelMode === 'foramina' ? 'active' : ''}
               onClick={() => {
-                setLabelMode('foramina');
+                setLabelModeClean('foramina');
                 setLeftTab('foramina');
               }}
             >
               {ui.labelForamina}
             </button>
-            <button className={labelMode === 'all_lines' ? 'active' : ''} onClick={() => setLabelMode('all_lines')}>
+            <button
+              className={labelMode === 'all_lines' ? 'active' : ''}
+              onClick={() => setLabelModeClean('all_lines')}
+            >
               {ui.labelLines}
             </button>
-            <button className={labelMode === 'off' ? 'active' : ''} onClick={() => setLabelMode('off')}>
+            <button
+              className={labelMode === 'off' ? 'active' : ''}
+              onClick={() => setLabelModeClean('off')}
+            >
               {ui.labelOff}
             </button>
           </div>
 
-          {/* Language Switcher: Bilingual / English / Thai */}
+          {/* Language Switcher (Intact: Bilingual / EN / ไทย) */}
           <div className="pill-group lang-group">
             <button className={lang === 'both' ? 'active' : ''} onClick={() => setLang('both')}>
               ไทย·EN
@@ -344,13 +523,25 @@ export default function App() {
           </div>
         </div>
 
-        {/* Right Mode & Tools */}
+        {/* Right Mode, Lab Exam Toggle & Lighting/Dissection Tools */}
         <div className="hud-cluster">
+          {/* Dedicated 1-Click Lab Exam / Bell-Ringer Toggle */}
+          <button
+            className={`quiz-mode-toggle ${quizModeActive ? 'active' : ''}`}
+            onClick={toggleQuizMode}
+          >
+            <GraduationCap size={14} />
+            <span>
+              {lang === 'both' ? 'Quiz · โหมดสอบกริ๊ง' : ui.tabQuiz}
+            </span>
+          </button>
+
           <div className="pill-group">
             <button
               className={rightTab === 'inspect' ? 'active' : ''}
               onClick={() => {
                 setRightTab('inspect');
+                setQuizStation(null);
                 setRightOpen(true);
                 if (isCompactScreen()) setLeftOpen(false);
               }}
@@ -361,6 +552,7 @@ export default function App() {
               className={rightTab === 'atlas' ? 'active' : ''}
               onClick={() => {
                 setRightTab('atlas');
+                setQuizStation(null);
                 setRightOpen(true);
                 if (isCompactScreen()) setLeftOpen(false);
               }}
@@ -368,19 +560,10 @@ export default function App() {
               <BookMarked size={13} /> {ui.tabAtlas}
             </button>
             <button
-              className={rightTab === 'quiz' ? 'active' : ''}
-              onClick={() => {
-                setRightTab('quiz');
-                setRightOpen(true);
-                if (isCompactScreen()) setLeftOpen(false);
-              }}
-            >
-              <GraduationCap size={13} /> {ui.tabQuiz}
-            </button>
-            <button
               className={rightTab === 'ai' ? 'active' : ''}
               onClick={() => {
                 setRightTab('ai');
+                setQuizStation(null);
                 setRightOpen(true);
                 if (isCompactScreen()) setLeftOpen(false);
               }}
@@ -420,12 +603,31 @@ export default function App() {
         </div>
       </header>
 
-      {/* FLOATING DISSECTION TOOLS POPOVER */}
+      {/* FLOATING LIGHTING & DISSECTION POPOVER (WITH RAKING LIGHT ANGLE SLIDER & SSAO TOGGLE) */}
       {showToolsPopover && (
         <div className="tools-popover glass-card">
           <div className="popover-head">
             <span>{ui.lblToolsTitle}</span>
             <button onClick={() => setShowToolsPopover(false)}>✕</button>
+          </div>
+
+          {/* Interactive Raking Key Light Angle Slider */}
+          <div className="slider-row">
+            <div className="slider-head">
+              <span>
+                <SunMedium size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                {ui.lblLightAngle}
+              </span>
+              <span className="mono">{lightAngleDeg}°</span>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="360"
+              step="2"
+              value={lightAngleDeg}
+              onChange={(e) => setLightAngleDeg(Number(e.target.value))}
+            />
           </div>
 
           <div className="slider-row">
@@ -460,17 +662,28 @@ export default function App() {
 
           <div className="toggle-grid">
             <button
+              className={`toggle-chip ${detailEnhance ? 'active' : ''}`}
+              onClick={() => setDetailEnhance((v) => !v)}
+            >
+              <Contrast size={13} /> {ui.btnDetailEnhance}
+            </button>
+            <button
+              className={`toggle-chip ${aoEnabled ? 'active' : ''}`}
+              onClick={() => setAoEnabled((v) => !v)}
+            >
+              <Sparkles size={13} /> {ui.lblSsaoToggle}
+            </button>
+            <button
               className={`toggle-chip ${sagittalCut ? 'active' : ''}`}
               onClick={() => setSagittalCut((v) => !v)}
             >
               <Scissors size={13} /> {ui.btnSagittal}
             </button>
             <button
-              className={`toggle-chip ${hideMandible ? 'active' : ''}`}
-              onClick={() => setHideMandible((v) => !v)}
+              className={`toggle-chip ${ghostMode ? 'active' : ''}`}
+              onClick={() => setGhostMode((v) => !v)}
             >
-              {hideMandible ? <Eye size={13} /> : <EyeOff size={13} />}{' '}
-              {hideMandible ? ui.lblShowJaw : ui.lblHideJaw}
+              <ScanEye size={13} /> {ui.btnGhostMode}
             </button>
           </div>
 
@@ -488,11 +701,13 @@ export default function App() {
               </button>
             ))}
           </div>
+
+          <div className="pin-helper-note">📍 {ui.lblPinHelper}</div>
         </div>
       )}
 
       {/* FLOATING LEFT ATLAS DRAWER */}
-      {leftOpen && (
+      {leftOpen && !quizModeActive && (
         <aside className="floating-drawer left glass-card">
           <div className="drawer-top-strip">
             <span className="drawer-top-title">
@@ -514,19 +729,31 @@ export default function App() {
           </div>
 
           <div className="drawer-tabs">
-            <button className={leftTab === 'bones' ? 'active' : ''} onClick={() => switchLeftTab('bones')}>
+            <button
+              className={leftTab === 'bones' ? 'active' : ''}
+              onClick={() => switchLeftTab('bones')}
+            >
               <Bone size={13} /> {isEn ? 'Bones (18)' : 'กระดูก (18)'}
             </button>
-            <button className={leftTab === 'foramina' ? 'active' : ''} onClick={() => switchLeftTab('foramina')}>
+            <button
+              className={leftTab === 'foramina' ? 'active' : ''}
+              onClick={() => switchLeftTab('foramina')}
+            >
               <CircleDot size={13} /> {isEn ? 'Foramina (32)' : 'รูเปิด (32)'}
             </button>
           </div>
 
           <div className="quick-dissect-strip">
-            <button className={hideZygomatic ? 'active' : ''} onClick={() => setHideZygomatic((v) => !v)}>
+            <button
+              className={hideZygomatic ? 'active' : ''}
+              onClick={() => setHideZygomatic((v) => !v)}
+            >
               {hideZygomatic ? <Eye size={12} /> : <EyeOff size={12} />} {ui.btnCutZygomatic}
             </button>
-            <button className={sagittalCut ? 'active' : ''} onClick={() => setSagittalCut((v) => !v)}>
+            <button
+              className={sagittalCut ? 'active' : ''}
+              onClick={() => setSagittalCut((v) => !v)}
+            >
               <Scissors size={12} /> {ui.btnSagittal}
             </button>
             <button
@@ -591,22 +818,27 @@ export default function App() {
         </aside>
       )}
 
-      {/* FLOATING RIGHT EDITORIAL READING SHEET (DESKTOP SIDE CARD / MOBILE BOTTOM SHEET!) */}
+      {/* FLOATING RIGHT EDITORIAL READING / QUIZ SHEET (COLLAPSIBLE ON DESKTOP & MOBILE) */}
       {rightOpen ? (
-        <aside className="floating-drawer right glass-card">
-          {/* Mobile Bottom-Sheet Drag Handle + Prominent 1-Tap Minimize Bar */}
+        <aside
+          className={`floating-drawer right glass-card ${quizModeActive ? 'quiz-sheet' : ''}`}
+        >
           <div className="sheet-minimize-bar">
             <div className="sheet-handle-pill" onClick={() => setRightOpen(false)} />
             <div className="sheet-bar-row">
               <span className="sheet-bar-label">
                 {rightTab === 'quiz'
-                  ? ui.tabQuiz
+                  ? lang === 'both'
+                    ? 'Quiz Mode · โหมดสอบกริ๊ง (30s)'
+                    : ui.tabQuiz
                   : rightTab === 'ai'
                     ? ui.tabAi
                     : rightTab === 'atlas'
                       ? ui.tabAtlas
                       : selectedBone
-                        ? isEn ? selectedBone.en : selectedBone.th
+                        ? isEn
+                          ? selectedBone.en
+                          : selectedBone.th
                         : ui.tabRead}
               </span>
               <button className="minimize-pill" onClick={() => setRightOpen(false)}>
@@ -618,11 +850,8 @@ export default function App() {
           {rightTab === 'quiz' ? (
             <QuizPanel
               lang={lang}
-              quizIndex={quizIndex}
-              setQuizIndex={setQuizIndex}
-              lastPickedBoneId={lastPickedBoneId}
-              onClearPickedBone={() => setLastPickedBoneId(null)}
-              onFocusBone={focusBone}
+              onFocusStation={handleFocusQuizStation}
+              onExitQuiz={toggleQuizMode}
             />
           ) : rightTab === 'ai' ? (
             <VetAiTutor lang={lang} selectedBoneId={selectedBoneId} />
@@ -635,48 +864,106 @@ export default function App() {
             />
           ) : selectedBone ? (
             <div className="reading-sheet">
+              {/* High-Yield Clinical Shortcuts Strip */}
+              <div className="clinical-quick-strip">
+                <span className="cqs-label">
+                  <Stethoscope size={11} />{' '}
+                  {isEn ? 'Key Clinical Foramina:' : 'จุดเน้นทางคลินิก:'}
+                </span>
+                <div className="cqs-chips">
+                  {CLINICAL_QUICK_IDS.map((entry) => {
+                    const active =
+                      selectedForamenId === entry.id || selectedLandmarkId === entry.id;
+                    return (
+                      <button
+                        key={entry.id}
+                        className={`cqs-chip ${active ? 'active' : ''}`}
+                        onClick={() => handleQuickClinicalTarget(entry)}
+                      >
+                        {isEn ? entry.shortEn : entry.shortTh}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* FORAMEN & CLINICAL CORRELATION SPOTLIGHT */}
               {selectedForamen && (
                 <div className="foramen-hero">
                   <div className="foramen-hero-badge">
-                    <CircleDot size={12} /> Foramen Spotlight
+                    <CircleDot size={12} /> Foramen & Clinical Correlation
                     {selectedForamen.ref && <span className="fh-ref">· {selectedForamen.ref}</span>}
                   </div>
-                  <h3>{isEn ? selectedForamen.en : `${selectedForamen.en}`}</h3>
+                  <h3>{lang === 'th' ? selectedForamen.th : selectedForamen.en}</h3>
                   <div className="foramen-hero-sub">
-                    {!isEn && `${selectedForamen.th} · `}
+                    {lang === 'both' && `${selectedForamen.th} · `}
                     <em>{selectedForamen.latin}</em>
                   </div>
                   <div className="foramen-hero-box">
                     <span className="fh-label">{ui.lblPassages}</span>
                     <p>{selectedForamen.passes}</p>
                   </div>
-                  {lang !== 'en' && <p className="foramen-hero-clin">{selectedForamen.clinicalTh}</p>}
-                  {lang !== 'th' && selectedForamen.clinicalEn && (
-                    <p className={isEn ? 'foramen-hero-clin' : 'read-p-en'}>
-                      {selectedForamen.clinicalEn}
-                    </p>
+                  <div className="foramen-hero-box clinical">
+                    <span className="fh-label">{ui.lblClinicalCorr}</span>
+                    {lang !== 'en' && <p>{selectedForamen.clinicalTh}</p>}
+                    {lang !== 'th' && selectedForamen.clinicalEn && (
+                      <p className={lang === 'both' ? 'en-sub-clin' : ''}>
+                        {selectedForamen.clinicalEn}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* LANDMARK & CLINICAL CORRELATION SPOTLIGHT (e.g., Tympanic Bulla, TMJ, Coronoid) */}
+              {selectedLandmark && !selectedForamen && (
+                <div className="foramen-hero landmark-spotlight">
+                  <div className="foramen-hero-badge">
+                    <Crosshair size={12} /> Landmark & Clinical Correlation
+                  </div>
+                  <h3>{lang === 'th' ? selectedLandmark.th : selectedLandmark.en}</h3>
+                  {lang === 'both' && (
+                    <div className="foramen-hero-sub">{selectedLandmark.th}</div>
+                  )}
+                  {selectedLandmark.structures && (
+                    <div className="foramen-hero-box">
+                      <span className="fh-label">{ui.lblStructures}</span>
+                      <p>{selectedLandmark.structures}</p>
+                    </div>
+                  )}
+                  {(selectedLandmark.clinicalTh || selectedLandmark.clinicalEn) && (
+                    <div className="foramen-hero-box clinical">
+                      <span className="fh-label">{ui.lblClinicalCorr}</span>
+                      {lang !== 'en' && selectedLandmark.clinicalTh && (
+                        <p>{selectedLandmark.clinicalTh}</p>
+                      )}
+                      {lang !== 'th' && selectedLandmark.clinicalEn && (
+                        <p className={lang === 'both' ? 'en-sub-clin' : ''}>
+                          {selectedLandmark.clinicalEn}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               )}
 
               <div className="sheet-header">
                 <div className="sheet-eyebrow">
-                  <span className="eyebrow-swatch" style={{ backgroundColor: selectedBone.color }} />
+                  <span
+                    className="eyebrow-swatch"
+                    style={{ backgroundColor: selectedBone.color }}
+                  />
                   <span>{selectedBone.latin}</span>
                   <span>·</span>
                   <span>{selectedBone.paired ? ui.lblPaired : ui.lblUnpaired}</span>
                 </div>
 
-                <h1 className="sheet-title">{lang === 'th' ? selectedBone.th : selectedBone.en}</h1>
+                <h1 className="sheet-title">
+                  {lang === 'th' ? selectedBone.th : selectedBone.en}
+                </h1>
                 {lang === 'both' && <div className="sheet-subtitle">{selectedBone.th}</div>}
                 {selectedBone.textbookRef && (
                   <div className="sheet-tb-ref">Ref: {selectedBone.textbookRef}</div>
-                )}
-
-                {selectedLandmark && (
-                  <div className="lm-focus-chip">
-                    {isEn ? selectedLandmark.en : `${selectedLandmark.en} — ${selectedLandmark.th}`}
-                  </div>
                 )}
 
                 <div className="sheet-quick-actions">
@@ -686,7 +973,9 @@ export default function App() {
                   <button
                     className={isolatedBoneId === selectedBone.id ? 'active' : ''}
                     onClick={() =>
-                      setIsolatedBoneId((cur) => (cur === selectedBone.id ? null : selectedBone.id))
+                      setIsolatedBoneId((cur) =>
+                        cur === selectedBone.id ? null : selectedBone.id
+                      )
                     }
                   >
                     <Bone size={13} />{' '}
@@ -695,7 +984,7 @@ export default function App() {
                   <button
                     className={labelMode === 'foramina' ? 'active' : ''}
                     onClick={() => {
-                      setLabelMode((m) => (m === 'foramina' ? 'pins' : 'foramina'));
+                      setLabelModeClean(labelMode === 'foramina' ? 'pins' : 'foramina');
                       setStudySection('foramina');
                     }}
                   >
@@ -731,7 +1020,11 @@ export default function App() {
                     <section className="read-block">
                       <h4 className="read-label">{ui.lblOverview}</h4>
                       {lang !== 'en' && <p className="read-p-th">{selectedBone.summaryTh}</p>}
-                      {lang !== 'th' && <p className={isEn ? 'read-p-th' : 'read-p-en'}>{selectedBone.summaryEn}</p>}
+                      {lang !== 'th' && (
+                        <p className={isEn ? 'read-p-th' : 'read-p-en'}>
+                          {selectedBone.summaryEn}
+                        </p>
+                      )}
                     </section>
 
                     <section className="read-block">
@@ -783,7 +1076,10 @@ export default function App() {
                               onClick={() => handleSelectForamen(f)}
                             >
                               <div className="frc-top">
-                                <span className="item-swatch round" style={{ backgroundColor: f.color }} />
+                                <span
+                                  className="item-swatch round"
+                                  style={{ backgroundColor: f.color }}
+                                />
                                 <div>
                                   <div className="frc-en">{f.en}</div>
                                   {!isEn && <div className="frc-th">{f.th}</div>}
@@ -837,7 +1133,9 @@ export default function App() {
                       </div>
                       {lang !== 'en' && <p className="read-p-th">{selectedBone.sidingTipsTh}</p>}
                       {lang !== 'th' && (
-                        <p className={isEn ? 'read-p-th' : 'read-p-en'}>{selectedBone.sidingTipsEn}</p>
+                        <p className={isEn ? 'read-p-th' : 'read-p-en'}>
+                          {selectedBone.sidingTipsEn}
+                        </p>
                       )}
                     </section>
 
@@ -847,7 +1145,9 @@ export default function App() {
                       </div>
                       {lang !== 'en' && <p className="read-p-th">{selectedBone.clinicalTh}</p>}
                       {lang !== 'th' && (
-                        <p className={isEn ? 'read-p-th' : 'read-p-en'}>{selectedBone.clinicalEn}</p>
+                        <p className={isEn ? 'read-p-th' : 'read-p-en'}>
+                          {selectedBone.clinicalEn}
+                        </p>
                       )}
                     </section>
                   </>
@@ -857,13 +1157,32 @@ export default function App() {
           ) : null}
         </aside>
       ) : (
-        /* SLEEK FLOATING MINI-PILL WHEN EXPLANATION CARD IS MINIMIZED! */
-        selectedBone && (
+        /* SLEEK FLOATING MINI-PILL WHEN INFO OR QUIZ SHEET IS MINIMIZED */
+        (quizModeActive || selectedBone) && (
           <button className="minimized-info-pill glass-pill" onClick={toggleRight}>
-            <span className="item-swatch" style={{ backgroundColor: selectedBone.color }} />
+            <span
+              className="item-swatch"
+              style={{
+                backgroundColor: quizModeActive ? '#f59e0b' : selectedBone?.color || '#38bdf8',
+              }}
+            />
             <div className="mini-pill-text">
-              <strong>{isEn ? selectedBone.en : selectedBone.th}</strong>
-              <span>{selectedBone.latin}</span>
+              <strong>
+                {quizModeActive
+                  ? isEn
+                    ? 'Quiz Mode Active'
+                    : 'กำลังสอบกริ๊ง (30s)'
+                  : isEn
+                    ? selectedBone.en
+                    : selectedBone.th}
+              </strong>
+              <span>
+                {quizModeActive
+                  ? isEn
+                    ? 'Tap to answer'
+                    : 'แตะเพื่อเปิดตัวเลือกคำตอบ'
+                  : selectedBone?.latin}
+              </span>
             </div>
             <span className="mini-expand-tag">
               <ChevronUp size={14} /> {ui.btnExpand}
@@ -872,22 +1191,36 @@ export default function App() {
         )
       )}
 
-      {(quizPickMode || sagittalCut) && (
+      {(quizModeActive || sagittalCut || ghostMode || detailEnhance) && (
         <div className="center-status-pill">
-          {quizPickMode ? ui.statusQuiz : ui.statusSagittal}
+          {quizModeActive
+            ? isEn
+              ? 'Lab Bell-Ringer Mode (30s) — Labels hidden · Rotate skull freely'
+              : 'โหมดสอบกริ๊ง (30 วินาที) — ซ่อนป้ายชื่ออัตโนมัติ หมุนดูโมเดลได้อิสระ'
+            : sagittalCut
+              ? ui.statusSagittal
+              : detailEnhance
+                ? isEn
+                  ? 'Detail Enhance Active — High-contrast suture & foramina topography'
+                  : 'โหมดเน้นร่อง/รูเปิด — เพิ่มคอนทราสต์รอยประสานกระดูกและรูประสาท'
+                : isEn
+                  ? 'Ghost / X-Ray Mode — Inspecting internal canals & sinuses'
+                  : 'โหมดโปร่งแสง X-Ray — แสดงช่องประสาทและโพรงกะโหลกภายใน'}
         </div>
       )}
 
-      {/* FLOATING BOTTOM CAMERA DOCK (ADAPTS FOR DESKTOP, IPAD & MOBILE!) */}
+      {/* FLOATING BOTTOM CAMERA PRESETS DOCK (Dorsal, Ventral, Left/Right Lateral, Rostral, Caudal + Reset) */}
       <nav className="hud-bottom glass-pill">
-        <button className="cam-btn mobile-only" onClick={toggleLeft}>
-          <Layers size={13} /> {ui.mobileAtlasBtn}
-        </button>
+        {!quizModeActive && (
+          <button className="cam-btn mobile-only" onClick={toggleLeft}>
+            <Layers size={13} /> {ui.mobileAtlasBtn}
+          </button>
+        )}
         <button
-          className={`cam-btn mobile-only ${hideZygomatic ? 'active-chip' : ''}`}
-          onClick={() => setHideZygomatic((v) => !v)}
+          className={`cam-btn mobile-only ${detailEnhance ? 'active-chip' : ''}`}
+          onClick={() => setDetailEnhance((v) => !v)}
         >
-          <EyeOff size={13} /> {ui.btnCutZygomatic}
+          <Contrast size={13} /> {ui.btnDetailEnhance}
         </button>
         <span className="dock-divider mobile-only" />
         {CAMERA_PRESETS.map((preset) => (
