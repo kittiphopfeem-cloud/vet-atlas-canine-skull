@@ -189,7 +189,7 @@ export default function SkullViewer3D({
     });
 
     new GLTFLoader().load(
-      '/models/cornell_dog_skull.glb',
+      `${import.meta.env.BASE_URL}models/cornell_dog_skull.glb`,
       (gltf) => {
         const meshes = [];
         gltf.scene.traverse((child) => {
@@ -265,8 +265,8 @@ export default function SkullViewer3D({
       new Promise((res, rej) => loader.load(url, res, (x) => x.total && cb(x.loaded / x.total), rej));
 
     Promise.all([
-      loadStl('/models/cranium_hrct.stl', (v) => { p1 = v; upd(); }),
-      loadStl('/models/mandible_hrct.stl', (v) => { p2 = v; upd(); }),
+      loadStl(`${import.meta.env.BASE_URL}models/cranium_hrct.stl`, (v) => { p1 = v; upd(); }),
+      loadStl(`${import.meta.env.BASE_URL}models/mandible_hrct.stl`, (v) => { p2 = v; upd(); }),
     ])
       .then(([craniumGeo, mandibleGeo]) => {
         craniumGeo.computeVertexNormals();
