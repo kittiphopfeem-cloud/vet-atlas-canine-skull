@@ -46,12 +46,28 @@ const FORAMEN_GROUPS = [
 ];
 
 export default function App() {
+  const isCompactScreen = () => typeof window !== 'undefined' && window.innerWidth < 1180;
   const [specimenMode, setSpecimenMode] = useState('cornell'); // 'cornell' (22-piece Micro-CT) | 'nih' (+ Mandible)
   const [renderMode, setRenderMode] = useState('ct'); // 'ct' | 'atlas'
   const [lang, setLang] = useState('both'); // 'both' | 'en' | 'th'
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  const [leftOpen, setLeftOpen] = useState(() => !isCompactScreen());
+  const [rightOpen, setRightOpen] = useState(() => !isCompactScreen());
   const [showToolsPopover, setShowToolsPopover] = useState(false);
+
+  const toggleLeft = () => {
+    setLeftOpen((v) => {
+      const next = !v;
+      if (next && isCompactScreen()) setRightOpen(false);
+      return next;
+    });
+  };
+  const toggleRight = () => {
+    setRightOpen((v) => {
+      const next = !v;
+      if (next && isCompactScreen()) setLeftOpen(false);
+      return next;
+    });
+  };
 
   const [leftTab, setLeftTab] = useState('bones'); // 'bones' | 'foramina'
   const [rightTab, setRightTab] = useState('inspect'); // 'inspect' | 'quiz' | 'ai'
@@ -264,8 +280,8 @@ export default function App() {
         <div className="hud-cluster">
           <button
             className={`hud-icon-btn ${leftOpen ? 'active' : ''}`}
-            onClick={() => setLeftOpen((v) => !v)}
-            title={leftOpen ? 'ซ่อนแถบสารบัญซ้าย' : 'เปิดแถบสารบัญกระดูก & 23 รู'}
+            onClick={toggleLeft}
+            title={leftOpen ? 'ซ่อนแถบสารบัญซ้าย' : 'เปิดแถบสารบัญกระดูก & 32 รู'}
           >
             {leftOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
           </button>
@@ -425,7 +441,7 @@ export default function App() {
 
           <button
             className={`hud-icon-btn ${rightOpen ? 'active' : ''}`}
-            onClick={() => setRightOpen((v) => !v)}
+            onClick={toggleRight}
             title={rightOpen ? 'ซ่อนแผงอ่านเนื้อหา' : 'เปิดแผงอ่านเนื้อหา'}
           >
             {rightOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}

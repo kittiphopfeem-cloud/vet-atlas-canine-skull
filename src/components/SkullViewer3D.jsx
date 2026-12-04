@@ -361,19 +361,36 @@ export default function SkullViewer3D({
     );
     camera.position.set(9.0, 1.35, 3.6);
 
+    const isMobileOrTablet =
+      window.innerWidth < 1180 ||
+      /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobileOrTablet,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: isMobileOrTablet ? 'default' : 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileOrTablet ? 1.5 : 2));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.14;
-    renderer.shadowMap.enabled = true;
+    // Disable heavy dual-pass shadowMap on iPad/mobile (baked 56^3 Cavity AO handles depth with zero GPU crash!)
+    renderer.shadowMap.enabled = !isMobileOrTablet;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.localClippingEnabled = true;
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
+
+    const onContextLost = (e) => {
+      e.preventDefault();
+      setLoadState({
+        loading: false,
+        progress: 0,
+        text: '',
+        error: 'WebGL GPU เต็มชั่วคราวบนอุปกรณ์นี้ — กดรีเฟรชหน้าเว็บเพื่อโหลดใหม่ครับ',
+      });
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -761,6 +778,7 @@ export default function SkullViewer3D({
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       controls.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
