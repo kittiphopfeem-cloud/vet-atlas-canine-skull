@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Eye,
@@ -27,6 +27,8 @@ import {
   ScanEye,
   Contrast,
   Tag,
+  Globe,
+  Check,
 } from 'lucide-react';
 import SkullViewer3D from './components/SkullViewer3D';
 import QuizPanel from './components/QuizPanel';
@@ -92,16 +94,25 @@ export default function App() {
     dorsal: false,
   });
 
-  // New Medical Rendering, X-Ray, Detail Enhance, Raking Light & Quiz Bell-Ringer State
+  // New Medical Rendering, X-Ray, Detail Enhance, Internal Anatomy, Raking Light & Quiz State
   const [ghostMode, setGhostMode] = useState(false);
   const [detailEnhance, setDetailEnhance] = useState(false);
+  const [showInternal, setShowInternal] = useState(false);
   const [lightAngleDeg, setLightAngleDeg] = useState(42);
-  const [aoEnabled, setAoEnabled] = useState(true);
+  const [aoEnabled, setAoEnabled] = useState(false);
   const [quizStation, setQuizStation] = useState(null);
+  const [openMenu, setOpenMenu] = useState(null); // 'view' | 'labels' | 'lang' | null
 
   const [cameraCommand, setCameraCommand] = useState(null);
   const [customModel, setCustomModel] = useState(null);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const onOutside = () => setOpenMenu(null);
+    window.addEventListener('click', onOutside);
+    return () => window.removeEventListener('click', onOutside);
+  }, [openMenu]);
 
   const ui = getUiText(lang);
   const isEn = lang === 'en';
@@ -339,6 +350,7 @@ export default function App() {
     setSagittalCut(false);
     setGhostMode(false);
     setDetailEnhance(false);
+    setShowInternal(false);
     setLightAngleDeg(42);
     setShowPlanes({ median: false, transverse: false, dorsal: false });
     setCustomModel(null);
@@ -398,13 +410,14 @@ export default function App() {
           quizStation={quizStation}
           ghostMode={ghostMode}
           detailEnhance={detailEnhance}
+          showInternal={showInternal}
           lightAngleDeg={lightAngleDeg}
           aoEnabled={aoEnabled}
           onAutoDisableAo={() => setAoEnabled(false)}
         />
       </div>
 
-      {/* FLOATING BIOMEDICAL TOP TOOLBAR */}
+      {/* CLEAN CATEGORIZED TOP TOOLBAR (NEVER OVERFLOWS OR HIDES QUIZ!) */}
       <header className="hud-top">
         <div className="hud-cluster">
           <button
@@ -425,115 +438,201 @@ export default function App() {
           </div>
         </div>
 
-        {/* Center Study, Rendering & Visibility Controls */}
-        <div className="hud-cluster center">
-          <div className="pill-group">
+        {/* Center Categorized Dropdowns: View / Labels / Language */}
+        <div className="hud-cluster center" onClick={(e) => e.stopPropagation()}>
+          {/* 1. VIEW & DISPLAY CATEGORY */}
+          <div className="menu-anchor">
             <button
-              className={renderMode === 'ct' ? 'active' : ''}
-              onClick={() => setRenderMode('ct')}
+              className={`cat-menu-btn ${openMenu === 'view' || detailEnhance || ghostMode || sagittalCut || hideMandible ? 'active' : ''}`}
+              onClick={() => setOpenMenu((m) => (m === 'view' ? null : 'view'))}
             >
-              {ui.modeCt}
+              <Eye size={13} />
+              <span>{isEn ? 'View' : 'มุมมอง'}</span>
+              <ChevronDown size={12} />
             </button>
-            <button
-              className={renderMode === 'atlas' ? 'active' : ''}
-              onClick={() => setRenderMode('atlas')}
-            >
-              {ui.modeAtlas}
-            </button>
+            {openMenu === 'view' && (
+              <div className="cat-dropdown glass-card">
+                <div className="cat-section-title">{isEn ? 'Surface Style' : 'รูปแบบพื้นผิว'}</div>
+                <button
+                  className={`cat-item ${renderMode === 'ct' ? 'selected' : ''}`}
+                  onClick={() => setRenderMode('ct')}
+                >
+                  <span>{ui.modeCt}</span>
+                  {renderMode === 'ct' && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${renderMode === 'atlas' ? 'selected' : ''}`}
+                  onClick={() => setRenderMode('atlas')}
+                >
+                  <span>{ui.modeAtlas}</span>
+                  {renderMode === 'atlas' && <Check size={13} />}
+                </button>
+
+                <div className="cat-divider" />
+                <div className="cat-section-title">{isEn ? 'Inspect & Internal' : 'เน้นรายละเอียด & ภายใน'}</div>
+                <button
+                  className={`cat-item ${detailEnhance ? 'selected amber' : ''}`}
+                  onClick={() => setDetailEnhance((v) => !v)}
+                >
+                  <span><Contrast size={13} /> {ui.btnDetailEnhance}</span>
+                  {detailEnhance && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${ghostMode ? 'selected cyan' : ''}`}
+                  onClick={() => setGhostMode((v) => !v)}
+                >
+                  <span><ScanEye size={13} /> {ui.btnGhostMode}</span>
+                  {ghostMode && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${showInternal || sagittalCut || ghostMode ? 'selected cyan' : ''}`}
+                  onClick={() => {
+                    if (!sagittalCut && !ghostMode && !showInternal) {
+                      setShowInternal(true);
+                      setSagittalCut(true);
+                    } else {
+                      setShowInternal((v) => !v);
+                    }
+                  }}
+                >
+                  <span><Brain size={13} /> {isEn ? 'Internal Anatomy' : 'โครงสร้างภายใน (สมอง/โพรงจมูก)'}</span>
+                  {(showInternal || sagittalCut || ghostMode) && <Check size={13} />}
+                </button>
+
+                <div className="cat-divider" />
+                <div className="cat-section-title">{isEn ? 'Dissection' : 'ชำแหละจำลอง'}</div>
+                <button
+                  className={`cat-item ${sagittalCut ? 'selected' : ''}`}
+                  onClick={() => setSagittalCut((v) => !v)}
+                >
+                  <span><Scissors size={13} /> {ui.btnSagittal}</span>
+                  {sagittalCut && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${hideMandible ? 'selected' : ''}`}
+                  onClick={() => setHideMandible((v) => !v)}
+                >
+                  <span>{hideMandible ? <EyeOff size={13} /> : <Eye size={13} />} {hideMandible ? ui.lblShowJaw : ui.lblHideJaw}</span>
+                  {hideMandible && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${hideZygomatic ? 'selected' : ''}`}
+                  onClick={() => setHideZygomatic((v) => !v)}
+                >
+                  <span><EyeOff size={13} /> {ui.btnCutZygomatic}</span>
+                  {hideZygomatic && <Check size={13} />}
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* High-Contrast Suture/Foramina Enhance + X-Ray + Mandible Quick Toggles */}
-          <div className="pill-group">
+          {/* 2. LABELS & PINS CATEGORY */}
+          <div className="menu-anchor">
             <button
-              className={detailEnhance ? 'active accent-amber' : ''}
-              onClick={() => setDetailEnhance((v) => !v)}
-              title={
-                isEn
-                  ? 'High-Contrast Suture & Foramina Enhance'
-                  : 'เน้นความคมชัดของร่องประสานกระดูกและรูเปิด'
-              }
+              className={`cat-menu-btn ${openMenu === 'labels' || labelMode !== 'off' ? 'active' : ''}`}
+              onClick={() => setOpenMenu((m) => (m === 'labels' ? null : 'labels'))}
             >
-              <Contrast size={13} /> {ui.btnDetailEnhance}
+              <Tag size={13} />
+              <span>
+                {isEn ? 'Labels' : 'ป้ายชื่อ'}:{' '}
+                <strong>
+                  {labelMode === 'pins'
+                    ? ui.labelPins
+                    : labelMode === 'foramina'
+                      ? isEn ? '32 Holes' : '32 รู'
+                      : labelMode === 'all_lines'
+                        ? ui.labelLines
+                        : ui.labelOff}
+                </strong>
+              </span>
+              <ChevronDown size={12} />
             </button>
-            <button
-              className={ghostMode ? 'active accent-cyan' : ''}
-              onClick={() => setGhostMode((v) => !v)}
-              title={isEn ? 'Semi-transparent Ghost / X-Ray Mode' : 'โหมดกระดูกโปร่งแสงเห็นโครงสร้างภายใน'}
-            >
-              <ScanEye size={13} /> {ui.btnGhostMode}
-            </button>
-            <button
-              className={hideMandible ? 'active' : ''}
-              onClick={() => setHideMandible((v) => !v)}
-              title={hideMandible ? ui.lblShowJaw : ui.lblHideJaw}
-            >
-              {hideMandible ? <EyeOff size={13} /> : <Eye size={13} />} {ui.btnToggleJaw}
-            </button>
+            {openMenu === 'labels' && (
+              <div className="cat-dropdown glass-card">
+                <div className="cat-section-title">{isEn ? '3D Annotations' : 'หมุดและป้ายชี้ตำแหน่ง'}</div>
+                <button
+                  className={`cat-item ${labelMode === 'pins' ? 'selected' : ''}`}
+                  onClick={() => { setLabelModeClean('pins'); setOpenMenu(null); }}
+                >
+                  <span>{ui.labelPins}</span>
+                  {labelMode === 'pins' && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${labelMode === 'foramina' ? 'selected' : ''}`}
+                  onClick={() => { setLabelModeClean('foramina'); setLeftTab('foramina'); setOpenMenu(null); }}
+                >
+                  <span>{ui.labelForamina}</span>
+                  {labelMode === 'foramina' && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${labelMode === 'all_lines' ? 'selected' : ''}`}
+                  onClick={() => { setLabelModeClean('all_lines'); setOpenMenu(null); }}
+                >
+                  <span>{ui.labelLines}</span>
+                  {labelMode === 'all_lines' && <Check size={13} />}
+                </button>
+                <div className="cat-divider" />
+                <button
+                  className={`cat-item ${labelMode === 'off' ? 'selected' : ''}`}
+                  onClick={() => { setLabelModeClean('off'); setOpenMenu(null); }}
+                >
+                  <span>{ui.labelOff}</span>
+                  {labelMode === 'off' && <Check size={13} />}
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Clean Label / Pin Switcher + 1-Click Toggle */}
-          <div className="pill-group">
+          {/* 3. LANGUAGE CATEGORY ("ภาษา ▼" / "Language ▼") */}
+          <div className="menu-anchor">
             <button
-              className={labelMode !== 'off' ? 'active' : ''}
-              onClick={toggleLabelsQuick}
-              title={isEn ? 'Toggle Labels / Pins On or Off' : 'เปิด/ปิดหมุดและป้ายชื่อในคลิกเดียว'}
+              className={`cat-menu-btn ${openMenu === 'lang' ? 'active' : ''}`}
+              onClick={() => setOpenMenu((m) => (m === 'lang' ? null : 'lang'))}
             >
-              <Tag size={12} />
+              <Globe size={13} />
+              <span>
+                {isEn ? 'Language' : 'ภาษา'}:{' '}
+                <strong>{lang === 'both' ? 'ไทย·EN' : lang === 'en' ? 'EN' : 'ไทย'}</strong>
+              </span>
+              <ChevronDown size={12} />
             </button>
-            <button
-              className={labelMode === 'pins' ? 'active' : ''}
-              onClick={() => setLabelModeClean('pins')}
-            >
-              {ui.labelPins}
-            </button>
-            <button
-              className={labelMode === 'foramina' ? 'active' : ''}
-              onClick={() => {
-                setLabelModeClean('foramina');
-                setLeftTab('foramina');
-              }}
-            >
-              {ui.labelForamina}
-            </button>
-            <button
-              className={labelMode === 'all_lines' ? 'active' : ''}
-              onClick={() => setLabelModeClean('all_lines')}
-            >
-              {ui.labelLines}
-            </button>
-            <button
-              className={labelMode === 'off' ? 'active' : ''}
-              onClick={() => setLabelModeClean('off')}
-            >
-              {ui.labelOff}
-            </button>
-          </div>
-
-          {/* Language Switcher (Intact: Bilingual / EN / ไทย) */}
-          <div className="pill-group lang-group">
-            <button className={lang === 'both' ? 'active' : ''} onClick={() => setLang('both')}>
-              ไทย·EN
-            </button>
-            <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>
-              EN
-            </button>
-            <button className={lang === 'th' ? 'active' : ''} onClick={() => setLang('th')}>
-              ไทย
-            </button>
+            {openMenu === 'lang' && (
+              <div className="cat-dropdown glass-card">
+                <div className="cat-section-title">{isEn ? 'Select Language' : 'เลือกภาษาแสดงผล'}</div>
+                <button
+                  className={`cat-item ${lang === 'both' ? 'selected' : ''}`}
+                  onClick={() => { setLang('both'); setOpenMenu(null); }}
+                >
+                  <span>ไทย · EN (สองภาษา / Bilingual)</span>
+                  {lang === 'both' && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${lang === 'en' ? 'selected' : ''}`}
+                  onClick={() => { setLang('en'); setOpenMenu(null); }}
+                >
+                  <span>English (EN Only)</span>
+                  {lang === 'en' && <Check size={13} />}
+                </button>
+                <button
+                  className={`cat-item ${lang === 'th' ? 'selected' : ''}`}
+                  onClick={() => { setLang('th'); setOpenMenu(null); }}
+                >
+                  <span>ภาษาไทย (Thai)</span>
+                  {lang === 'th' && <Check size={13} />}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Mode, Lab Exam Toggle & Lighting/Dissection Tools */}
+        {/* Right Always-Visible Mode Group: Quiz (สอบกริ๊ง), Study, Plates, AI, Lighting/Tools */}
         <div className="hud-cluster">
-          {/* Dedicated 1-Click Lab Exam / Bell-Ringer Toggle */}
           <button
             className={`quiz-mode-toggle ${quizModeActive ? 'active' : ''}`}
             onClick={toggleQuizMode}
           >
             <GraduationCap size={14} />
-            <span>
-              {lang === 'both' ? 'Quiz · โหมดสอบกริ๊ง' : ui.tabQuiz}
-            </span>
+            <span>{isEn ? 'Quiz Mode' : 'โหมดสอบกริ๊ง'}</span>
           </button>
 
           <div className="pill-group">

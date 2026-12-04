@@ -8,6 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { buildVertexBoneAndAOMap } from '../three/hrctSkullClassifier';
+import { buildInternalAnatomy } from '../three/internalAnatomyBuilder';
 import { SKULL_BONES, SKULL_FORAMINA, SKULL_LANDMARKS } from '../data/canineSkullData';
 
 const UNIFIED_TMJ_PIVOT = [0, -0.34, -1.30];
@@ -140,8 +141,9 @@ export default function SkullViewer3D({
   quizStation,
   ghostMode,
   detailEnhance,
+  showInternal,
   lightAngleDeg = 42,
-  aoEnabled = true,
+  aoEnabled = false,
   onAutoDisableAo,
 }) {
   const containerRef = useRef(null);
@@ -193,6 +195,7 @@ export default function SkullViewer3D({
     quizStation,
     ghostMode,
     detailEnhance,
+    showInternal,
     lightAngleDeg,
     aoEnabled,
     onAutoDisableAo,
@@ -212,6 +215,7 @@ export default function SkullViewer3D({
     jawPivot: null,
     cranialMeshes: [],
     mandibleMesh: null,
+    internalAnatomy: null,
     sagittalPlane: null,
     planesGroup: null,
     customGroup: null,
@@ -221,6 +225,7 @@ export default function SkullViewer3D({
     hoveredId: null,
     flyAnim: null,
     isOrbiting: false,
+    lastLightAngle: -999,
   });
 
   const repaintColors = (overrideHover = undefined) => {
@@ -296,6 +301,22 @@ export default function SkullViewer3D({
       r.mandibleMesh.visible = mVis;
       r.mandibleMesh.material.clippingPlanes = planes;
     }
+
+    if (r.internalAnatomy) {
+      const showInt =
+        !customModelUrl &&
+        !p.isolatedBoneId &&
+        Boolean(p.showInternal || p.sagittalCut || p.ghostMode);
+      r.internalAnatomy.setVisible(showInt);
+      r.internalAnatomy.setClippingPlanes(planes);
+      if (r.internalAnatomy.jawInternal) {
+        r.internalAnatomy.jawInternal.visible = showInt && !p.hideMandible;
+      }
+    }
+
+    if (r.renderer) {
+      r.renderer.shadowMap.needsUpdate = true;
+    }
   };
 
   // Initialize Medical-Grade Three.js Scene & Load Unified 23-Bone Canine Skull (100% intact model)
@@ -318,7 +339,7 @@ export default function SkullViewer3D({
     const isLowEndMobile =
       window.innerWidth < 768 && (navigator.hardwareConcurrency || 4) <= 4;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, isTouchMobile ? 1.35 : 1.75);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -331,6 +352,8 @@ export default function SkullViewer3D({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.09;
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.localClippingEnabled = true;
     renderer.domElement.style.touchAction = 'none';
@@ -375,11 +398,11 @@ export default function SkullViewer3D({
     const hemiLight = new THREE.HemisphereLight('#d6e8ff', '#16110c', 0.34);
     scene.add(hemiLight);
 
-    // 2. Key Oblique Raking DirectionalLight with 2048x2048 PCFSoftShadowMap
+    // 2. Key Oblique Raking DirectionalLight with On-Demand PCFSoftShadowMap (0ms cost while orbiting!)
     const keyLight = new THREE.DirectionalLight('#fff5e6', 2.75);
     keyLight.position.set(7.2, 5.4, 6.4);
     keyLight.castShadow = true;
-    const shadowRes = isTouchMobile ? 1024 : 2048;
+    const shadowRes = isLowEndMobile ? 512 : 1024;
     keyLight.shadow.mapSize.set(shadowRes, shadowRes);
     keyLight.shadow.camera.near = 1.5;
     keyLight.shadow.camera.far = 22;
@@ -650,10 +673,17 @@ export default function SkullViewer3D({
         mandibleMesh.userData = { boneId: 'mandible', side: 'center' };
         jawPivot.add(mandibleMesh);
 
+        // 3. Mount Sculpted Internal Cranial, Nasal Conchae, Brain & Nerve Tracts
+        const internalAnatomy = buildInternalAnatomy(UNIFIED_TMJ_PIVOT);
+        skullRoot.add(internalAnatomy.craniumInternal);
+        jawPivot.add(internalAnatomy.jawInternal);
+
         sceneRefs.current.cranialMeshes = cranialMeshes;
         sceneRefs.current.mandibleMesh = mandibleMesh;
+        sceneRefs.current.internalAnatomy = internalAnatomy;
         repaintColors(null);
         syncVisibility();
+        renderer.shadowMap.needsUpdate = true;
         setLoadState({ loading: false, progress: 100, error: null });
       })
       .catch((err) => {
@@ -844,19 +874,26 @@ export default function SkullViewer3D({
       }
 
       // Smooth Explode on all 22 cranial bones + drop mandible
+      let geoMoved = false;
       const exp = p.explodeAmount || 0;
       for (let i = 0; i < r.cranialMeshes.length; i++) {
         const m = r.cranialMeshes[i];
         const ev = m.userData.explodeVec;
-        m.position.x += (ev.x * exp - m.position.x) * 0.14;
-        m.position.y += (ev.y * exp - m.position.y) * 0.14;
-        m.position.z += (ev.z * exp - m.position.z) * 0.14;
+        const dx = ev.x * exp - m.position.x;
+        const dy = ev.y * exp - m.position.y;
+        const dz = ev.z * exp - m.position.z;
+        if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) > 0.002) geoMoved = true;
+        m.position.x += dx * 0.14;
+        m.position.y += dy * 0.14;
+        m.position.z += dz * 0.14;
       }
 
       // Smooth Jaw Open/Close around unified TMJ pivot
       const targetJawRad = THREE.MathUtils.degToRad(p.jawOpenDeg || 0);
+      if (Math.abs(targetJawRad - jawPivot.rotation.x) > 0.002) geoMoved = true;
       jawPivot.rotation.x += (targetJawRad - jawPivot.rotation.x) * 0.14;
       const targetJawY = UNIFIED_TMJ_PIVOT[1] - exp * 1.15;
+      if (Math.abs(targetJawY - jawPivot.position.y) > 0.002) geoMoved = true;
       jawPivot.position.y += (targetJawY - jawPivot.position.y) * 0.14;
 
       // Dynamic Raking Key Light & Rim Light rotation + Detail Enhance modulation
@@ -864,15 +901,23 @@ export default function SkullViewer3D({
       r.detailUniform.value += (targetDetail - r.detailUniform.value) * 0.18;
       r.ghostUniform.value = p.ghostMode ? 1.0 : 0.0;
 
-      const lightRad = THREE.MathUtils.degToRad(p.lightAngleDeg ?? 42);
-      keyLight.position.set(Math.cos(lightRad) * 9.6, 5.4, Math.sin(lightRad) * 9.6);
+      const curLightAngle = p.lightAngleDeg ?? 42;
+      if (curLightAngle !== r.lastLightAngle) {
+        r.lastLightAngle = curLightAngle;
+        const lightRad = THREE.MathUtils.degToRad(curLightAngle);
+        keyLight.position.set(Math.cos(lightRad) * 9.6, 5.4, Math.sin(lightRad) * 9.6);
+        rimLight.position.set(
+          Math.cos(lightRad + Math.PI * 0.85) * 9.5,
+          4.2,
+          Math.sin(lightRad + Math.PI * 0.85) * 9.5
+        );
+        renderer.shadowMap.needsUpdate = true;
+      } else if (geoMoved) {
+        renderer.shadowMap.needsUpdate = true;
+      }
+
       keyLight.intensity = p.detailEnhance ? 3.25 : 2.75;
       hemiLight.intensity = p.detailEnhance ? 0.22 : 0.34;
-      rimLight.position.set(
-        Math.cos(lightRad + Math.PI * 0.85) * 9.5,
-        4.2,
-        Math.sin(lightRad + Math.PI * 0.85) * 9.5
-      );
       rimLight.intensity = p.detailEnhance ? 1.48 : 1.18;
 
       controls.update();
@@ -1142,6 +1187,7 @@ export default function SkullViewer3D({
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       controls.dispose();
+      sceneRefs.current.internalAnatomy?.dispose();
       gtaoPass.dispose();
       outputPass.dispose();
       msaaTarget.dispose();
@@ -1159,7 +1205,16 @@ export default function SkullViewer3D({
 
   useEffect(() => {
     syncVisibility();
-  }, [sagittalCut, hideCranium, hideMandible, hideZygomatic, isolatedBoneId, customModelUrl]);
+  }, [
+    sagittalCut,
+    hideCranium,
+    hideMandible,
+    hideZygomatic,
+    isolatedBoneId,
+    customModelUrl,
+    showInternal,
+    ghostMode,
+  ]);
 
   useEffect(() => {
     const { planesGroup } = sceneRefs.current;
