@@ -1,34 +1,50 @@
 import * as THREE from 'three';
 import { SKULL_FORAMINA } from '../data/canineSkullData';
 
-// Anatomically scaled [rx, ry] dimensions & raycast approach direction per foramen
+// Anatomically scaled [rx, ry] dimensions & raycast approach direction for ALL 30 foramina & canals
 const FORAMEN_SPECS = {
-  f_infraorbital: { rx: 0.115, ry: 0.145, dir: [-0.85, -0.1, -0.5] },
-  f_mental_rostral: { rx: 0.056, ry: 0.046, dir: [-0.85, 0.15, -0.45] },
-  f_mental_middle: { rx: 0.088, ry: 0.068, dir: [-0.95, 0.15, -0.2] },
-  f_mental_caudal: { rx: 0.058, ry: 0.048, dir: [-0.95, 0.15, -0.1] },
-  f_mandibular: { rx: 0.095, ry: 0.075, dir: [0.95, 0.05, 0.1] },
-  f_major_palatine: { rx: 0.068, ry: 0.055, dir: [0, 1, 0] },
-  f_minor_palatine: { rx: 0.052, ry: 0.045, dir: [0, 1, 0] },
-  f_lacrimal: { rx: 0.068, ry: 0.062, dir: [-0.8, -0.2, -0.5] },
-  f_maxillary: { rx: 0.085, ry: 0.075, dir: [-0.7, -0.1, -0.7] },
-  f_sphenopalatine: { rx: 0.072, ry: 0.058, dir: [-0.9, -0.1, -0.2] },
-  f_caudal_palatine: { rx: 0.064, ry: 0.054, dir: [-0.9, -0.1, -0.2] },
-  f_ethmoidal: { rx: 0.052, ry: 0.045, dir: [-0.95, -0.1, -0.1] },
-  f_optic_canal: { rx: 0.078, ry: 0.068, dir: [-0.85, -0.1, -0.45] },
-  f_orbital_fissure: { rx: 0.105, ry: 0.075, dir: [-0.85, -0.05, -0.45] },
-  f_rostral_alar: { rx: 0.088, ry: 0.072, dir: [-0.8, 0.1, -0.5] },
-  f_caudal_alar: { rx: 0.075, ry: 0.065, dir: [-0.35, 0.85, 0.25] },
-  f_oval: { rx: 0.098, ry: 0.075, dir: [-0.3, 0.92, 0.15] },
-  f_foramen_lacerum: { rx: 0.085, ry: 0.065, dir: [-0.25, 0.94, 0.15] },
-  f_musculotubal: { rx: 0.062, ry: 0.05, dir: [-0.3, 0.9, 0.2] },
-  f_petrotympanic: { rx: 0.058, ry: 0.04, dir: [-0.4, 0.88, 0.15] },
-  f_retroarticular: { rx: 0.062, ry: 0.054, dir: [-0.8, 0.35, 0.35] },
-  f_acoustic_meatus: { rx: 0.175, ry: 0.145, dir: [-0.96, 0.05, 0.12] },
-  f_stylomastoid: { rx: 0.072, ry: 0.062, dir: [-0.82, 0.45, 0.25] },
-  f_mastoid_foramen: { rx: 0.058, ry: 0.052, dir: [-0.55, -0.15, 0.8] },
-  f_jugular: { rx: 0.115, ry: 0.072, dir: [-0.25, 0.92, 0.2] },
-  f_hypoglossal: { rx: 0.085, ry: 0.075, dir: [-0.22, 0.92, 0.25] },
+  // Facial & Mandibular
+  f_infraorbital: { rx: 0.125, ry: 0.155, dir: [-0.85, -0.1, -0.5] },
+  f_mental_rostral: { rx: 0.064, ry: 0.052, dir: [-0.85, 0.15, -0.45] },
+  f_mental_middle: { rx: 0.095, ry: 0.074, dir: [-0.95, 0.15, -0.2] },
+  f_mental_caudal: { rx: 0.064, ry: 0.052, dir: [-0.95, 0.15, -0.1] },
+  f_mandibular: { rx: 0.105, ry: 0.082, dir: [0.95, 0.05, 0.1] },
+
+  // Palatal (Hard Palate)
+  f_palatine_fissure: { rx: 0.078, ry: 0.145, dir: [0, 1, 0] },
+  f_interincisive: { rx: 0.058, ry: 0.058, dir: [0, 1, 0] },
+  f_major_palatine: { rx: 0.078, ry: 0.062, dir: [0, 1, 0] },
+  f_minor_palatine: { rx: 0.062, ry: 0.052, dir: [0, 1, 0] },
+
+  // Orbital & Pterygopalatine Fossa
+  f_lacrimal: { rx: 0.078, ry: 0.07, dir: [-0.8, -0.2, -0.5] },
+  f_maxillary: { rx: 0.095, ry: 0.084, dir: [-0.7, -0.1, -0.7] },
+  f_sphenopalatine: { rx: 0.084, ry: 0.068, dir: [-0.9, -0.1, -0.2] },
+  f_caudal_palatine: { rx: 0.074, ry: 0.062, dir: [-0.9, -0.1, -0.2] },
+  f_ethmoidal: { rx: 0.064, ry: 0.055, dir: [-0.95, -0.1, -0.1] },
+  f_optic_canal: { rx: 0.088, ry: 0.076, dir: [-0.85, -0.1, -0.45] },
+  f_orbital_fissure: { rx: 0.115, ry: 0.084, dir: [-0.85, -0.05, -0.45] },
+
+  // Cranial Base (Sphenoid & Ventral)
+  f_rostral_alar: { rx: 0.098, ry: 0.08, dir: [-0.8, 0.1, -0.5] },
+  f_caudal_alar: { rx: 0.085, ry: 0.072, dir: [-0.35, 0.85, 0.25] },
+  f_oval: { rx: 0.108, ry: 0.084, dir: [-0.3, 0.92, 0.15] },
+  f_foramen_lacerum: { rx: 0.095, ry: 0.074, dir: [-0.25, 0.94, 0.15] },
+  f_musculotubal: { rx: 0.072, ry: 0.058, dir: [-0.3, 0.9, 0.2] },
+  f_petrotympanic: { rx: 0.068, ry: 0.048, dir: [-0.4, 0.88, 0.15] },
+
+  // Temporal & Occipital (Caudal)
+  f_retroarticular: { rx: 0.072, ry: 0.062, dir: [-0.8, 0.35, 0.35] },
+  f_acoustic_meatus: { rx: 0.185, ry: 0.155, dir: [-0.96, 0.05, 0.12] },
+  f_stylomastoid: { rx: 0.082, ry: 0.07, dir: [-0.82, 0.45, 0.25] },
+  f_mastoid_foramen: { rx: 0.068, ry: 0.06, dir: [-0.55, -0.15, 0.8] },
+  f_jugular: { rx: 0.125, ry: 0.08, dir: [-0.25, 0.92, 0.2] },
+  f_hypoglossal: { rx: 0.094, ry: 0.082, dir: [-0.22, 0.92, 0.25] },
+
+  // Internal Cranial Cavity (Visible in Sagittal Cut & X-Ray!)
+  f_internal_acoustic: { rx: 0.088, ry: 0.074, dir: [0.92, -0.1, -0.15], internal: true },
+  f_trigeminal_canal: { rx: 0.082, ry: 0.068, dir: [0.92, -0.05, 0.15], internal: true },
+  f_condyloid_canal: { rx: 0.076, ry: 0.066, dir: [0.92, -0.1, -0.2], internal: true },
 };
 
 function createForamenDepthTexture() {
@@ -178,6 +194,7 @@ export function buildForamenApertures({
         boneId: f.boneId,
         side: side > 0 ? 'left' : side < 0 ? 'right' : 'center',
         attachedToJaw: Boolean(f.attachedToJaw),
+        isInternal: Boolean(spec.internal),
       };
 
       if (f.attachedToJaw) jawGroup.add(holder);
@@ -199,12 +216,13 @@ export function buildForamenApertures({
   }) => {
     baseMat.clippingPlanes = planes;
     rimMat.clippingPlanes = planes;
-    baseMat.opacity = ghostMode ? 0.52 : 0.98;
-    rimMat.opacity = ghostMode ? 0.22 : 0.55;
+    baseMat.opacity = ghostMode ? 0.56 : 0.99;
+    rimMat.opacity = ghostMode ? 0.26 : 0.65;
 
     items.forEach((holder) => {
-      const { boneId, side, attachedToJaw } = holder.userData;
+      const { boneId, side, attachedToJaw, isInternal } = holder.userData;
       let vis = visible;
+      if (isInternal && !sagittalCut && !ghostMode) vis = false;
       if (attachedToJaw && hideMandible) vis = false;
       if (!attachedToJaw && hideCranium) vis = false;
       if (isolatedBoneId && isolatedBoneId !== boneId) vis = false;
