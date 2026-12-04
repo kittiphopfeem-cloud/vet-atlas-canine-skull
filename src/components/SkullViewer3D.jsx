@@ -610,8 +610,8 @@ export default function SkullViewer3D({
           pinEl.style.pointerEvents = alpha > 0.25 ? 'auto' : 'none';
         }
 
-        if ((showAllLines && facing > -0.05) || isSelected) {
-          visibleForLines.push({ item, sx, sy, isSelected });
+        if ((showAllLines && facing > 0.02) || isSelected) {
+          visibleForLines.push({ item, sx, sy, isSelected, facing });
         } else {
           if (lineEl) lineEl.style.display = 'none';
           if (lblEl) lblEl.style.display = 'none';
@@ -619,40 +619,108 @@ export default function SkullViewer3D({
       }
 
       if (visibleForLines.length > 0) {
-        const leftList = visibleForLines.filter((v) => v.sx < w * 0.5).sort((a, b) => a.sy - b.sy);
-        const rightList = visibleForLines.filter((v) => v.sx >= w * 0.5).sort((a, b) => a.sy - b.sy);
+        const hasFocus = Boolean(p.hoveredPinId || p.selectedForamenId || p.selectedLandmarkId);
+        const edgePad = 14;
+        const maxPillW = w < 680 ? 136 : Math.min(198, Math.floor(w * 0.22));
+        const topPad = 82;
+        const botPad = Math.max(topPad + 90, h - 148);
+        const minGap = 34;
+        const maxPerSide = Math.min(7, Math.max(3, Math.floor((botPad - topPad) / minGap) + 1));
+
+        const selectCleanSubset = (list) => {
+          if (!showAllLines || list.length <= maxPerSide) return list;
+          const kept = new Set();
+          list.forEach((entry) => {
+            if (entry.isSelected) kept.add(entry.item.id);
+          });
+          // Pick evenly spaced items by screen Y so lines span cleanly without crowding
+          const remainingSlots = Math.max(0, maxPerSide - kept.size);
+          if (remainingSlots > 0) {
+            const candidates = list.filter((e) => !kept.has(e.item.id));
+            const step = candidates.length / remainingSlots;
+            for (let k = 0; k < remainingSlots; k++) {
+              const idx = Math.min(candidates.length - 1, Math.floor((k + 0.5) * step));
+              kept.add(candidates[idx].item.id);
+            }
+          }
+          const result = [];
+          for (let i = 0; i < list.length; i++) {
+            const entry = list[i];
+            if (kept.has(entry.item.id)) {
+              result.push(entry);
+            } else {
+              const lineEl = lineElsRef.current.get(entry.item.id);
+              const lblEl = labelElsRef.current.get(entry.item.id);
+              if (lineEl) lineEl.style.display = 'none';
+              if (lblEl) lblEl.style.display = 'none';
+            }
+          }
+          return result;
+        };
+
+        const leftList = selectCleanSubset(
+          visibleForLines.filter((v) => v.sx < w * 0.5).sort((a, b) => a.sy - b.sy)
+        );
+        const rightList = selectCleanSubset(
+          visibleForLines.filter((v) => v.sx >= w * 0.5).sort((a, b) => a.sy - b.sy)
+        );
 
         const placeCol = (list, isLeft) => {
-          const minGap = 28, topPad = 86, botPad = h - 96;
-          let lastY = topPad - minGap;
-          list.forEach(({ item, sx, sy, isSelected }) => {
+          if (list.length === 0) return;
+
+          // Two-pass vertical relaxation so pills never overlap or stack at bottom
+          const ys = list.map((v) => Math.max(topPad, Math.min(botPad, v.sy)));
+          for (let i = 1; i < ys.length; i++) {
+            if (ys[i] < ys[i - 1] + minGap) ys[i] = ys[i - 1] + minGap;
+          }
+          if (ys[ys.length - 1] > botPad) {
+            ys[ys.length - 1] = botPad;
+            for (let i = ys.length - 2; i >= 0; i--) {
+              if (ys[i] > ys[i + 1] - minGap) ys[i] = ys[i + 1] - minGap;
+            }
+          }
+
+          const colX = isLeft ? edgePad + maxPillW : w - edgePad - maxPillW;
+
+          list.forEach(({ item, sx, sy, isSelected }, idx) => {
             const lineEl = lineElsRef.current.get(item.id);
             const lblEl = labelElsRef.current.get(item.id);
             if (!lineEl || !lblEl) return;
 
-            let lx, ly, elbowX;
+            let lx, ly, pathD;
             if (!showAllLines) {
-              const dx = isLeft ? -44 : 44;
-              lx = Math.max(190, Math.min(w - 190, sx + dx));
-              ly = Math.max(82, Math.min(h - 90, sy - 26));
-              elbowX = sx + (isLeft ? -18 : 18);
+              const dx = isLeft ? -46 : 46;
+              lx = isLeft
+                ? Math.max(edgePad + maxPillW, Math.min(w * 0.48, sx + dx))
+                : Math.min(w - edgePad - maxPillW, Math.max(w * 0.52, sx + dx));
+              ly = Math.max(topPad, Math.min(botPad, sy - 26));
+              const elbowX = sx + (isLeft ? -16 : 16);
+              pathD = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${elbowX.toFixed(1)} ${ly.toFixed(1)} L ${lx.toFixed(1)} ${ly.toFixed(1)}`;
             } else {
-              ly = Math.min(botPad, Math.max(sy, lastY + minGap));
-              lastY = ly;
-              const colX = isLeft ? Math.max(210, w * 0.22) : Math.min(w - 210, w * 0.78);
+              ly = Math.max(topPad, Math.min(botPad, ys[idx]));
               lx = colX;
-              elbowX = isLeft ? colX + 18 : colX - 18;
+              // Clean non-backtracking elbow
+              const elbowX = isLeft
+                ? Math.max(colX + 6, Math.min(sx - 10, colX + 26))
+                : Math.min(colX - 6, Math.max(sx + 10, colX - 26));
+              const straight = isLeft ? sx <= colX + 12 : sx >= colX - 12;
+              pathD = straight
+                ? `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${lx.toFixed(1)} ${ly.toFixed(1)}`
+                : `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${elbowX.toFixed(1)} ${ly.toFixed(1)} L ${lx.toFixed(1)} ${ly.toFixed(1)}`;
             }
 
+            const dimmed = showAllLines && hasFocus && !isSelected;
+
             lineEl.style.display = 'block';
-            lineEl.setAttribute(
-              'd',
-              `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${elbowX.toFixed(1)} ${ly.toFixed(1)} L ${lx.toFixed(1)} ${ly.toFixed(1)}`
-            );
+            lineEl.setAttribute('d', pathD);
             lineEl.setAttribute('stroke', isSelected ? '#ffffff' : item.color);
-            lineEl.setAttribute('stroke-width', isSelected ? '1.8' : '1.1');
+            lineEl.setAttribute('stroke-width', isSelected ? '2' : '1.15');
+            lineEl.style.opacity = dimmed ? '0.14' : isSelected ? '1' : '0.68';
 
             lblEl.style.display = 'flex';
+            lblEl.style.maxWidth = `${maxPillW}px`;
+            lblEl.style.opacity = dimmed ? '0.24' : '1';
+            lblEl.style.zIndex = isSelected ? '24' : '12';
             lblEl.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) translate(${isLeft ? '-100%' : '0%'}, -50%)`;
           });
         };
@@ -821,15 +889,17 @@ export default function SkullViewer3D({
                   }}
                   className={`callout-pill ${isSel ? 'selected' : ''}`}
                   style={{ '--pin-color': item.color, display: 'none' }}
+                  onMouseEnter={() => setHoveredPinId(item.id)}
+                  onMouseLeave={() => setHoveredPinId(null)}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (item.isForamen) onSelectForamen(item);
                     else onSelectLandmark(item);
                   }}
+                  title={lang === 'en' ? item.en : lang === 'th' ? item.th : `${item.en} · ${item.th}`}
                 >
                   <span className="pill-dot" />
                   <span className="pill-en">{titleText}</span>
-                  {lang === 'both' && <span className="pill-th">{item.th}</span>}
                 </div>
               </React.Fragment>
             );
