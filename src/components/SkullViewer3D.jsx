@@ -3,14 +3,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
-import {
-  HRCT_TMJ_PIVOT,
-  buildVertexBoneAndAOMap,
-  classifyCraniumPoint,
-  classifyMandiblePoint,
-  paintHrctVertexColors,
-} from '../three/hrctSkullClassifier';
+import { buildVertexBoneAndAOMap } from '../three/hrctSkullClassifier';
 import { SKULL_BONES, SKULL_FORAMINA, SKULL_LANDMARKS } from '../data/canineSkullData';
+
+const UNIFIED_TMJ_PIVOT = [0, -0.34, -1.30];
 
 function mapCornellNodeName(name) {
   const n = name.toUpperCase();
@@ -35,7 +31,6 @@ function mapCornellNodeName(name) {
 }
 
 export default function SkullViewer3D({
-  specimenMode, // 'cornell' (22-piece Micro-CT) | 'nih' (HRCT + Mandible)
   renderMode, // 'ct' | 'atlas'
   lang, // 'both' | 'en' | 'th'
   selectedBoneId,
@@ -66,7 +61,7 @@ export default function SkullViewer3D({
   const [hoveredBone, setHoveredBone] = useState(null);
   const [hoveredPinId, setHoveredPinId] = useState(null);
   const [hoverPos, setHoverPos] = useState({ x: 0, y: 0 });
-  const [loadState, setLoadState] = useState({ loading: true, progress: 0, text: '', error: null });
+  const [loadState, setLoadState] = useState({ loading: true, progress: 0, error: null });
 
   const activeItems = useMemo(() => {
     if (labelMode === 'foramina') {
@@ -80,7 +75,6 @@ export default function SkullViewer3D({
 
   const propsRef = useRef({});
   propsRef.current = {
-    specimenMode,
     renderMode,
     lang,
     selectedBoneId,
@@ -108,19 +102,10 @@ export default function SkullViewer3D({
     camera: null,
     renderer: null,
     controls: null,
-    // Cornell 22-bone Micro-CT group
-    cornellRoot: null,
-    cornellMeshes: [],
-    cornellLoaded: false,
-    // NIH HRCT + Mandible group
-    nihRoot: null,
-    nihJawPivot: null,
-    craniumMesh: null,
+    skullRoot: null,
+    jawPivot: null,
+    cranialMeshes: [],
     mandibleMesh: null,
-    craniumData: null,
-    mandibleData: null,
-    nihLoaded: false,
-    // Shared
     sagittalPlane: null,
     planesGroup: null,
     customGroup: null,
@@ -134,16 +119,14 @@ export default function SkullViewer3D({
     const p = propsRef.current;
     const hov = overrideHover !== undefined ? overrideHover : r.hoveredId;
 
-    // 1. Repaint Cornell 22 segmented bone materials
-    r.cornellMeshes.forEach((mesh) => {
-      const { boneId } = mesh.userData;
+    const styleMesh = (mesh, boneId) => {
       const bone = SKULL_BONES[boneId];
       const isSel = p.selectedBoneId === boneId;
       const isHov = hov === boneId;
       const baseColor =
         p.renderMode === 'atlas' && bone
           ? new THREE.Color(bone.color)
-          : new THREE.Color('#e6d7b9');
+          : new THREE.Color('#efe2c8');
       mesh.material.color.copy(baseColor);
       if (isSel) {
         mesh.material.emissive.set('#2563eb');
@@ -155,168 +138,10 @@ export default function SkullViewer3D({
         mesh.material.emissive.set('#000000');
         mesh.material.emissiveIntensity = 0;
       }
-    });
+    };
 
-    // 2. Repaint NIH HRCT vertex colors
-    if (r.craniumMesh && r.craniumData) {
-      paintHrctVertexColors(
-        r.craniumMesh.geometry,
-        r.craniumData.boneIndices,
-        r.craniumData.aoValues,
-        { renderMode: p.renderMode, selectedBoneId: p.selectedBoneId, hoveredBoneId: hov }
-      );
-    }
-    if (r.mandibleMesh && r.mandibleData) {
-      paintHrctVertexColors(
-        r.mandibleMesh.geometry,
-        r.mandibleData.boneIndices,
-        r.mandibleData.aoValues,
-        { renderMode: p.renderMode, selectedBoneId: p.selectedBoneId, hoveredBoneId: hov }
-      );
-    }
-  };
-
-  // Helper to load Cornell 22-piece Micro-CT GLB on demand
-  const loadCornellModel = () => {
-    const r = sceneRefs.current;
-    if (r.cornellLoaded || !r.cornellRoot) return;
-    r.cornellLoaded = true;
-    setLoadState({
-      loading: true,
-      progress: 12,
-      text:
-        propsRef.current.lang === 'en'
-          ? 'Loading Cornell Micro-CT 22-Bone Canine Skull...'
-          : 'กำลังโหลดโมเดล Micro-CT กะโหลกสุนัขแยก 22 ชิ้น (Cornell)...',
-      error: null,
-    });
-
-    new GLTFLoader().load(
-      `${import.meta.env.BASE_URL}models/cornell_dog_skull.glb`,
-      (gltf) => {
-        const meshes = [];
-        gltf.scene.traverse((child) => {
-          if (child.isMesh) {
-            const { boneId, side } = mapCornellNodeName(child.name);
-            const bone = SKULL_BONES[boneId];
-            // Compute local centroid for natural radial Explode vector
-            child.geometry.computeBoundingBox();
-            const center = new THREE.Vector3();
-            child.geometry.boundingBox.getCenter(center);
-            const explodeVec = bone?.explodeVec
-              ? new THREE.Vector3(
-                  (side === 'left' ? 1 : side === 'right' ? -1 : 0) * Math.max(0.45, Math.abs(bone.explodeVec[0])) +
-                    (side === 'center' ? bone.explodeVec[0] : 0),
-                  bone.explodeVec[1],
-                  bone.explodeVec[2]
-                )
-              : center.clone().normalize().multiplyScalar(0.85);
-
-            child.material = new THREE.MeshStandardMaterial({
-              color: new THREE.Color('#efe2c8'),
-              vertexColors: Boolean(child.geometry.attributes.color),
-              roughness: 0.42,
-              metalness: 0.04,
-              side: THREE.DoubleSide,
-              clippingPlanes: [],
-            });
-            child.castShadow = true;
-            child.receiveShadow = true;
-            child.userData = { boneId, side, explodeVec };
-            meshes.push(child);
-          }
-        });
-        r.cornellRoot.add(gltf.scene);
-        r.cornellMeshes = meshes;
-        repaintColors(null);
-        // Apply current visibility/cutaway immediately
-        syncVisibility();
-        setLoadState({ loading: false, progress: 100, text: '', error: null });
-      },
-      (xhr) => {
-        if (xhr.total) {
-          setLoadState((prev) => ({
-            ...prev,
-            progress: Math.round((xhr.loaded / xhr.total) * 100),
-          }));
-        }
-      },
-      (err) => {
-        r.cornellLoaded = false;
-        setLoadState({ loading: false, progress: 0, text: '', error: err?.message || 'โหลด Cornell Micro-CT ไม่สำเร็จ' });
-      }
-    );
-  };
-
-  // Helper to load NIH HRCT Cranium + Articulated Mandible STLs on demand
-  const loadNihModel = () => {
-    const r = sceneRefs.current;
-    if (r.nihLoaded || !r.nihRoot) return;
-    r.nihLoaded = true;
-    setLoadState({
-      loading: true,
-      progress: 12,
-      text: 'กำลังโหลด NIH HRCT กะโหลก + ขากรรไกรล่าง...',
-      error: null,
-    });
-
-    const loader = new STLLoader();
-    let p1 = 0, p2 = 0;
-    const upd = () =>
-      setLoadState((prev) => ({ ...prev, progress: Math.round((p1 + p2) * 50) }));
-    const loadStl = (url, cb) =>
-      new Promise((res, rej) => loader.load(url, res, (x) => x.total && cb(x.loaded / x.total), rej));
-
-    Promise.all([
-      loadStl(`${import.meta.env.BASE_URL}models/cranium_hrct.stl`, (v) => { p1 = v; upd(); }),
-      loadStl(`${import.meta.env.BASE_URL}models/mandible_hrct.stl`, (v) => { p2 = v; upd(); }),
-    ])
-      .then(([craniumGeo, mandibleGeo]) => {
-        craniumGeo.computeVertexNormals();
-        const craniumData = buildVertexBoneAndAOMap(craniumGeo, false);
-        const craniumMesh = new THREE.Mesh(
-          craniumGeo,
-          new THREE.MeshStandardMaterial({
-            vertexColors: true,
-            roughness: 0.46,
-            metalness: 0.04,
-            side: THREE.DoubleSide,
-            clippingPlanes: [],
-          })
-        );
-        craniumMesh.castShadow = true;
-        craniumMesh.receiveShadow = true;
-        r.nihRoot.add(craniumMesh);
-
-        mandibleGeo.computeVertexNormals();
-        const mandibleData = buildVertexBoneAndAOMap(mandibleGeo, true);
-        mandibleGeo.translate(-HRCT_TMJ_PIVOT[0], -HRCT_TMJ_PIVOT[1], -HRCT_TMJ_PIVOT[2]);
-        const mandibleMesh = new THREE.Mesh(
-          mandibleGeo,
-          new THREE.MeshStandardMaterial({
-            vertexColors: true,
-            roughness: 0.46,
-            metalness: 0.04,
-            side: THREE.DoubleSide,
-            clippingPlanes: [],
-          })
-        );
-        mandibleMesh.castShadow = true;
-        mandibleMesh.receiveShadow = true;
-        r.nihJawPivot.add(mandibleMesh);
-
-        r.craniumMesh = craniumMesh;
-        r.mandibleMesh = mandibleMesh;
-        r.craniumData = craniumData;
-        r.mandibleData = mandibleData;
-        repaintColors(null);
-        syncVisibility();
-        setLoadState({ loading: false, progress: 100, text: '', error: null });
-      })
-      .catch((err) => {
-        r.nihLoaded = false;
-        setLoadState({ loading: false, progress: 0, text: '', error: err?.message || 'โหลด NIH HRCT ไม่สำเร็จ' });
-      });
+    r.cranialMeshes.forEach((m) => styleMesh(m, m.userData.boneId));
+    if (r.mandibleMesh) styleMesh(r.mandibleMesh, 'mandible');
   };
 
   const syncVisibility = () => {
@@ -324,33 +149,29 @@ export default function SkullViewer3D({
     const p = propsRef.current;
     const planes = p.sagittalCut ? [r.sagittalPlane] : [];
 
-    if (r.cornellRoot) {
-      r.cornellRoot.visible = !customModelUrl && p.specimenMode === 'cornell';
-      r.cornellMeshes.forEach((mesh) => {
-        const { boneId, side } = mesh.userData;
-        let vis = true;
-        if (p.isolatedBoneId && p.isolatedBoneId !== boneId) vis = false;
-        if (p.hideZygomatic && boneId === 'zygomatic') vis = false;
-        if (p.sagittalCut && side === 'left') vis = false;
-        mesh.visible = vis;
-        mesh.material.clippingPlanes = side === 'center' ? planes : [];
-      });
+    if (r.skullRoot) {
+      r.skullRoot.visible = !customModelUrl;
     }
 
-    if (r.nihRoot) {
-      r.nihRoot.visible = !customModelUrl && p.specimenMode === 'nih';
-      if (r.craniumMesh) {
-        r.craniumMesh.visible = !p.hideCranium;
-        r.craniumMesh.material.clippingPlanes = planes;
-      }
-      if (r.mandibleMesh) {
-        r.mandibleMesh.visible = !p.hideMandible;
-        r.mandibleMesh.material.clippingPlanes = planes;
-      }
+    r.cranialMeshes.forEach((mesh) => {
+      const { boneId, side } = mesh.userData;
+      let vis = !p.hideCranium;
+      if (p.isolatedBoneId && p.isolatedBoneId !== boneId) vis = false;
+      if (p.hideZygomatic && boneId === 'zygomatic') vis = false;
+      if (p.sagittalCut && side === 'left') vis = false;
+      mesh.visible = vis;
+      mesh.material.clippingPlanes = side === 'center' ? planes : [];
+    });
+
+    if (r.mandibleMesh) {
+      let mVis = !p.hideMandible;
+      if (p.isolatedBoneId && p.isolatedBoneId !== 'mandible') mVis = false;
+      r.mandibleMesh.visible = mVis;
+      r.mandibleMesh.material.clippingPlanes = planes;
     }
   };
 
-  // 1. Initialize Three.js Scene
+  // 1. Initialize Three.js Studio Scene & Load Unified 23-Bone Canine Skull (22 Cranial + Articulated Mandible)
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -362,11 +183,11 @@ export default function SkullViewer3D({
       0.08,
       100
     );
-    camera.position.set(9.0, 1.35, 3.6);
+    camera.position.set(10.0, 1.3, 4.1);
 
     const isMobileOrTablet =
       window.innerWidth < 1180 ||
-      /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+      (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !isMobileOrTablet,
@@ -377,7 +198,6 @@ export default function SkullViewer3D({
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.14;
-    // Disable heavy dual-pass shadowMap on iPad/mobile (baked 56^3 Cavity AO handles depth with zero GPU crash!)
     renderer.shadowMap.enabled = !isMobileOrTablet;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.localClippingEnabled = true;
@@ -389,8 +209,10 @@ export default function SkullViewer3D({
       setLoadState({
         loading: false,
         progress: 0,
-        text: '',
-        error: 'WebGL GPU เต็มชั่วคราวบนอุปกรณ์นี้ — กดรีเฟรชหน้าเว็บเพื่อโหลดใหม่ครับ',
+        error:
+          propsRef.current.lang === 'en'
+            ? 'WebGL context paused on this device — please refresh the page.'
+            : 'หน่วยความจำ WebGL เต็มชั่วคราวบนอุปกรณ์นี้ กรุณารีเฟรชหน้าเว็บ',
       });
     };
     renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
@@ -398,9 +220,9 @@ export default function SkullViewer3D({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
-    controls.minDistance = 1.4;
-    controls.maxDistance = 17;
-    controls.target.set(0, 0.0, 0.0);
+    controls.minDistance = 1.5;
+    controls.maxDistance = 18;
+    controls.target.set(0, -0.05, 0.2);
     controls.update();
 
     controls.addEventListener('start', () => {
@@ -411,12 +233,12 @@ export default function SkullViewer3D({
       sceneRefs.current.isOrbiting = false;
     });
 
-    // Crisp Medical Studio Lighting (makes deep micro-CT foramina pop!)
-    scene.add(new THREE.HemisphereLight('#e2edff', '#241c14', 0.58));
+    // Medical Studio 4-Point Lighting
+    scene.add(new THREE.HemisphereLight('#e2edff', '#241c14', 0.6));
 
     const keyLight = new THREE.DirectionalLight('#fff5e4', 2.4);
     keyLight.position.set(7.5, 9.5, 6.5);
-    keyLight.castShadow = true;
+    keyLight.castShadow = !isMobileOrTablet;
     scene.add(keyLight);
 
     const fillLight = new THREE.DirectionalLight('#93c5fd', 0.95);
@@ -433,17 +255,14 @@ export default function SkullViewer3D({
 
     const sagittalPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0.02);
 
-    const cornellRoot = new THREE.Group();
-    cornellRoot.name = 'CornellMicroCTRoot';
-    scene.add(cornellRoot);
+    const skullRoot = new THREE.Group();
+    skullRoot.name = 'UnifiedCanineSkullRoot';
+    scene.add(skullRoot);
 
-    const nihRoot = new THREE.Group();
-    nihRoot.name = 'NIHHRCTRoot';
-    scene.add(nihRoot);
-
-    const nihJawPivot = new THREE.Group();
-    nihJawPivot.position.set(...HRCT_TMJ_PIVOT);
-    nihRoot.add(nihJawPivot);
+    const jawPivot = new THREE.Group();
+    jawPivot.name = 'UnifiedTMJPivot';
+    jawPivot.position.set(...UNIFIED_TMJ_PIVOT);
+    skullRoot.add(jawPivot);
 
     // Veterinary Anatomical Planes
     const planesGroup = new THREE.Group();
@@ -469,9 +288,9 @@ export default function SkullViewer3D({
       grp.visible = false;
       return grp;
     };
-    const medianPlane = makePlane(7.6, 4.2, '#fb7185', [0, Math.PI / 2, 0]);
-    const transversePlane = makePlane(5.2, 4.2, '#38bdf8', [0, 0, 0]);
-    const dorsalPlane = makePlane(5.2, 7.6, '#34d399', [Math.PI / 2, 0, 0]);
+    const medianPlane = makePlane(8.2, 4.4, '#fb7185', [0, Math.PI / 2, 0]);
+    const transversePlane = makePlane(5.2, 4.4, '#38bdf8', [0, 0, 0]);
+    const dorsalPlane = makePlane(5.2, 8.2, '#34d399', [Math.PI / 2, 0, 0]);
     planesGroup.add(medianPlane, transversePlane, dorsalPlane);
     planesGroup.userData = { medianPlane, transversePlane, dorsalPlane };
     scene.add(planesGroup);
@@ -484,16 +303,10 @@ export default function SkullViewer3D({
       camera,
       renderer,
       controls,
-      cornellRoot,
-      cornellMeshes: [],
-      cornellLoaded: false,
-      nihRoot,
-      nihJawPivot,
-      craniumMesh: null,
+      skullRoot,
+      jawPivot,
+      cranialMeshes: [],
       mandibleMesh: null,
-      craniumData: null,
-      mandibleData: null,
-      nihLoaded: false,
       sagittalPlane,
       planesGroup,
       customGroup,
@@ -502,11 +315,114 @@ export default function SkullViewer3D({
       isOrbiting: false,
     };
 
-    // Load initial model
-    if (propsRef.current.specimenMode === 'nih') loadNihModel();
-    else loadCornellModel();
+    // Load BOTH 22-bone Cornell Micro-CT Cranium AND Aligned Articulated Mandible together!
+    let disposed = false;
+    let pGlb = 0, pJaw = 0;
+    const updProg = () => {
+      if (!disposed) {
+        setLoadState((prev) => ({ ...prev, progress: Math.round(pGlb * 78 + pJaw * 22) }));
+      }
+    };
 
-    // Raycaster for Bone Picking (works on BOTH Cornell 22-piece Micro-CT & NIH HRCT!)
+    const loadGlb = new Promise((res, rej) => {
+      new GLTFLoader().load(
+        `${import.meta.env.BASE_URL}models/cornell_dog_skull.glb`,
+        res,
+        (x) => { if (x.total) { pGlb = x.loaded / x.total; updProg(); } },
+        rej
+      );
+    });
+
+    const loadJaw = new Promise((res, rej) => {
+      new STLLoader().load(
+        `${import.meta.env.BASE_URL}models/mandible_aligned.stl`,
+        res,
+        (x) => { if (x.total) { pJaw = x.loaded / x.total; updProg(); } },
+        rej
+      );
+    });
+
+    Promise.all([loadGlb, loadJaw])
+      .then(([gltf, mandibleGeo]) => {
+        if (disposed) return;
+
+        // 1. Mount all 22 segmented micro-CT cranial bones
+        const cranialMeshes = [];
+        gltf.scene.traverse((child) => {
+          if (child.isMesh) {
+            const { boneId, side } = mapCornellNodeName(child.name);
+            const bone = SKULL_BONES[boneId];
+            child.geometry.computeBoundingBox();
+            const center = new THREE.Vector3();
+            child.geometry.boundingBox.getCenter(center);
+            const explodeVec = bone?.explodeVec
+              ? new THREE.Vector3(
+                  (side === 'left' ? 1 : side === 'right' ? -1 : 0) * Math.max(0.45, Math.abs(bone.explodeVec[0])) +
+                    (side === 'center' ? bone.explodeVec[0] : 0),
+                  bone.explodeVec[1],
+                  bone.explodeVec[2]
+                )
+              : center.clone().normalize().multiplyScalar(0.85);
+
+            child.material = new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#efe2c8'),
+              vertexColors: Boolean(child.geometry.attributes.color),
+              roughness: 0.42,
+              metalness: 0.04,
+              side: THREE.DoubleSide,
+              clippingPlanes: [],
+            });
+            child.castShadow = !isMobileOrTablet;
+            child.receiveShadow = !isMobileOrTablet;
+            child.userData = { boneId, side, explodeVec };
+            cranialMeshes.push(child);
+          }
+        });
+        skullRoot.add(gltf.scene);
+
+        // 2. Mount aligned articulated Mandible with matching Cavity AO at exact TMJ pivot!
+        mandibleGeo.computeVertexNormals();
+        const { aoValues } = buildVertexBoneAndAOMap(mandibleGeo, true);
+        const colArr = mandibleGeo.attributes.color.array;
+        for (let i = 0; i < aoValues.length; i++) {
+          const ao = aoValues[i];
+          const o = i * 3;
+          colArr[o] = Math.min(1, ao * 1.02);
+          colArr[o + 1] = Math.min(1, ao * 0.99);
+          colArr[o + 2] = Math.min(1, ao * 0.94);
+        }
+        mandibleGeo.attributes.color.needsUpdate = true;
+        mandibleGeo.translate(-UNIFIED_TMJ_PIVOT[0], -UNIFIED_TMJ_PIVOT[1], -UNIFIED_TMJ_PIVOT[2]);
+
+        const mandibleMesh = new THREE.Mesh(
+          mandibleGeo,
+          new THREE.MeshStandardMaterial({
+            color: new THREE.Color('#efe2c8'),
+            vertexColors: true,
+            roughness: 0.44,
+            metalness: 0.04,
+            side: THREE.DoubleSide,
+            clippingPlanes: [],
+          })
+        );
+        mandibleMesh.castShadow = !isMobileOrTablet;
+        mandibleMesh.receiveShadow = !isMobileOrTablet;
+        mandibleMesh.userData = { boneId: 'mandible', side: 'center' };
+        jawPivot.add(mandibleMesh);
+
+        sceneRefs.current.cranialMeshes = cranialMeshes;
+        sceneRefs.current.mandibleMesh = mandibleMesh;
+        repaintColors(null);
+        syncVisibility();
+        setLoadState({ loading: false, progress: 100, error: null });
+      })
+      .catch((err) => {
+        if (!disposed) {
+          setLoadState({ loading: false, progress: 0, error: err?.message || 'Failed to load 3D skull model' });
+        }
+      });
+
+    // Raycaster across all 23 unified bones (22 cranial + mandible)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -514,40 +430,20 @@ export default function SkullViewer3D({
     const getHitInfo = (clientX, clientY) => {
       const r = sceneRefs.current;
       const p = propsRef.current;
+      if (!r.skullRoot.visible) return null;
+
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      if (p.specimenMode === 'cornell' && r.cornellRoot.visible) {
-        const visMeshes = r.cornellMeshes.filter((m) => m.visible);
-        const hits = raycaster.intersectObjects(visMeshes, false);
-        for (const hit of hits) {
-          if (p.sagittalCut && hit.point.x > 0.025) continue;
-          return { boneId: hit.object.userData.boneId };
-        }
-        return null;
-      }
+      const targets = r.cranialMeshes.filter((m) => m.visible);
+      if (r.mandibleMesh?.visible) targets.push(r.mandibleMesh);
 
-      if (p.specimenMode === 'nih' && r.nihRoot.visible) {
-        const targets = [];
-        if (r.craniumMesh?.visible) targets.push(r.craniumMesh);
-        if (r.mandibleMesh?.visible) targets.push(r.mandibleMesh);
-        const hits = raycaster.intersectObjects(targets, false);
-        for (const hit of hits) {
-          if (p.sagittalCut && hit.point.x > 0.025) continue;
-          if (hit.object === r.mandibleMesh) {
-            const localPt = r.mandibleMesh.worldToLocal(hit.point.clone());
-            return {
-              boneId: classifyMandiblePoint(
-                localPt.x + HRCT_TMJ_PIVOT[0],
-                localPt.y + HRCT_TMJ_PIVOT[1],
-                localPt.z + HRCT_TMJ_PIVOT[2]
-              ),
-            };
-          }
-          return { boneId: classifyCraniumPoint(hit.point.x, hit.point.y, hit.point.z) };
-        }
+      const hits = raycaster.intersectObjects(targets, false);
+      for (const hit of hits) {
+        if (p.sagittalCut && hit.point.x > 0.025) continue;
+        return { boneId: hit.object.userData.boneId };
       }
       return null;
     };
@@ -609,7 +505,7 @@ export default function SkullViewer3D({
     const outward = new THREE.Vector3();
     const toCam = new THREE.Vector3();
     const xAxis = new THREE.Vector3(1, 0, 0);
-    const jawPivotWorld = new THREE.Vector3(...HRCT_TMJ_PIVOT);
+    const jawPivotWorld = new THREE.Vector3(...UNIFIED_TMJ_PIVOT);
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
@@ -625,23 +521,21 @@ export default function SkullViewer3D({
         if (anim.progress >= 1) r.flyAnim = null;
       }
 
-      // Smooth Explode on Cornell 22 individual micro-CT bones!
+      // Smooth Explode on all 22 cranial bones + drop mandible
       const exp = p.explodeAmount || 0;
-      if (r.cornellMeshes.length) {
-        for (let i = 0; i < r.cornellMeshes.length; i++) {
-          const m = r.cornellMeshes[i];
-          const ev = m.userData.explodeVec;
-          m.position.x += (ev.x * exp - m.position.x) * 0.14;
-          m.position.y += (ev.y * exp - m.position.y) * 0.14;
-          m.position.z += (ev.z * exp - m.position.z) * 0.14;
-        }
+      for (let i = 0; i < r.cranialMeshes.length; i++) {
+        const m = r.cranialMeshes[i];
+        const ev = m.userData.explodeVec;
+        m.position.x += (ev.x * exp - m.position.x) * 0.14;
+        m.position.y += (ev.y * exp - m.position.y) * 0.14;
+        m.position.z += (ev.z * exp - m.position.z) * 0.14;
       }
 
-      // Smooth Jaw Open/Close & Explode on NIH Mandible
+      // Smooth Jaw Open/Close around unified TMJ pivot
       const targetJawRad = THREE.MathUtils.degToRad(p.jawOpenDeg || 0);
-      nihJawPivot.rotation.x += (targetJawRad - nihJawPivot.rotation.x) * 0.14;
-      const targetJawY = HRCT_TMJ_PIVOT[1] - exp * 1.15;
-      nihJawPivot.position.y += (targetJawY - nihJawPivot.position.y) * 0.14;
+      jawPivot.rotation.x += (targetJawRad - jawPivot.rotation.x) * 0.14;
+      const targetJawY = UNIFIED_TMJ_PIVOT[1] - exp * 1.15;
+      jawPivot.position.y += (targetJawY - jawPivot.position.y) * 0.14;
 
       controls.update();
       renderer.render(scene, camera);
@@ -652,15 +546,11 @@ export default function SkullViewer3D({
 
       const items = p.activeItems || [];
       const showAllLines = p.labelMode === 'all_lines';
-      const jawAngle = nihJawPivot.rotation.x;
-      const jawDropY = nihJawPivot.position.y - HRCT_TMJ_PIVOT[1];
-      const activeVisible =
-        (p.specimenMode === 'cornell' && r.cornellRoot.visible) ||
-        (p.specimenMode === 'nih' && r.nihRoot.visible);
+      const jawAngle = jawPivot.rotation.x;
+      const jawDropY = jawPivot.position.y - UNIFIED_TMJ_PIVOT[1];
 
       if (overlayGroupRef.current) {
-        overlayGroupRef.current.style.opacity =
-          r.isOrbiting && showAllLines ? '0.25' : '1';
+        overlayGroupRef.current.style.opacity = r.isOrbiting && showAllLines ? '0.25' : '1';
       }
 
       const visibleForLines = [];
@@ -672,8 +562,7 @@ export default function SkullViewer3D({
 
         const hiddenByPart =
           p.quizPickMode ||
-          !activeVisible ||
-          (p.specimenMode === 'cornell' && item.attachedToJaw) ||
+          !r.skullRoot.visible ||
           (p.isolatedBoneId && p.isolatedBoneId !== item.boneId) ||
           (item.attachedToJaw && p.hideMandible) ||
           (!item.attachedToJaw && p.hideCranium) ||
@@ -776,6 +665,7 @@ export default function SkullViewer3D({
     animate();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(animId);
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
@@ -789,13 +679,6 @@ export default function SkullViewer3D({
       }
     };
   }, []);
-
-  // Switch between Cornell 22-bone Micro-CT and NIH HRCT + Mandible
-  useEffect(() => {
-    if (specimenMode === 'cornell') loadCornellModel();
-    else loadNihModel();
-    syncVisibility();
-  }, [specimenMode]);
 
   useEffect(() => {
     repaintColors();
@@ -865,13 +748,14 @@ export default function SkullViewer3D({
           <div className="hrct-loading-card">
             <div className="hrct-spinner" />
             <div className="hrct-loading-title">
-              {loadState.text ||
-                (lang === 'en' ? 'Loading 3D Micro-CT Model...' : 'กำลังโหลดโมเดล Micro-CT 3 มิติ...')}
+              {lang === 'en'
+                ? 'Loading 23-Bone Articulated Canine Skull...'
+                : 'กำลังโหลดโมเดลกะโหลกสุนัขแยก 23 ชิ้นพร้อมขากรรไกร...'}
             </div>
             <div className="hrct-progress-bar">
               <div style={{ width: `${Math.max(10, loadState.progress)}%` }} />
             </div>
-            <div className="hrct-loading-sub">Cornell University CUHL 9 · 738,202 Triangles</div>
+            <div className="hrct-loading-sub">Cornell Micro-CT (22 Cranial Bones) + Articulated Mandible</div>
           </div>
         </div>
       )}
@@ -887,7 +771,6 @@ export default function SkullViewer3D({
         </div>
       )}
 
-      {/* ZERO-LAG 60FPS INTERACTIVE PINS & SMART CALLOUT OVERLAY */}
       {!customModelUrl && !quizPickMode && activeItems.length > 0 && (
         <div ref={overlayGroupRef} className="pins-overlay">
           <svg className="callout-svg">

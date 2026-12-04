@@ -50,7 +50,6 @@ const FORAMEN_GROUPS = [
 export default function App() {
   const isCompactScreen = () => typeof window !== 'undefined' && window.innerWidth < 1180;
 
-  const [specimenMode, setSpecimenMode] = useState('cornell');
   const [renderMode, setRenderMode] = useState('ct');
   const [lang, setLang] = useState('both'); // 'both' | 'en' | 'th'
   const [leftOpen, setLeftOpen] = useState(() => !isCompactScreen());
@@ -188,7 +187,6 @@ export default function App() {
     } else if (f.region === 'palatal') {
       setHideMandible(true);
     } else if (f.attachedToJaw) {
-      setSpecimenMode('nih');
       setHideMandible(false);
     }
     if (f.cameraView) {
@@ -256,7 +254,6 @@ export default function App() {
       {/* FULL-BLEED 100VW × 100DVH 3D VIEWPORT */}
       <div className="fullbleed-stage">
         <SkullViewer3D
-          specimenMode={specimenMode}
           renderMode={renderMode}
           lang={lang}
           selectedBoneId={selectedBoneId}
@@ -303,21 +300,6 @@ export default function App() {
 
         {/* Center Segmented Controls */}
         <div className="hud-cluster center">
-          <div className="pill-group">
-            <button
-              className={specimenMode === 'cornell' ? 'active' : ''}
-              onClick={() => setSpecimenMode('cornell')}
-            >
-              {ui.specimenCornell}
-            </button>
-            <button
-              className={specimenMode === 'nih' ? 'active' : ''}
-              onClick={() => setSpecimenMode('nih')}
-            >
-              {ui.specimenNih}
-            </button>
-          </div>
-
           <div className="pill-group">
             <button className={renderMode === 'ct' ? 'active' : ''} onClick={() => setRenderMode('ct')}>
               {ui.modeCt}
