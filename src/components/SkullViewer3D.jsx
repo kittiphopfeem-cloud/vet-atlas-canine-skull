@@ -9,6 +9,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { buildVertexBoneAndAOMap } from '../three/hrctSkullClassifier';
 import { buildInternalAnatomy } from '../three/internalAnatomyBuilder';
+import { buildForamenApertures } from '../three/foramenApertureBuilder';
 import { SKULL_BONES, SKULL_FORAMINA, SKULL_LANDMARKS } from '../data/canineSkullData';
 
 const UNIFIED_TMJ_PIVOT = [0, -0.34, -1.30];
@@ -216,6 +217,7 @@ export default function SkullViewer3D({
     cranialMeshes: [],
     mandibleMesh: null,
     internalAnatomy: null,
+    foramenApertures: null,
     sagittalPlane: null,
     planesGroup: null,
     customGroup: null,
@@ -312,6 +314,19 @@ export default function SkullViewer3D({
       if (r.internalAnatomy.jawInternal) {
         r.internalAnatomy.jawInternal.visible = showInt && !p.hideMandible;
       }
+    }
+
+    if (r.foramenApertures) {
+      r.foramenApertures.sync({
+        visible: !customModelUrl && (p.explodeAmount || 0) < 0.06,
+        hideCranium: p.hideCranium,
+        hideMandible: p.hideMandible,
+        hideZygomatic: p.hideZygomatic,
+        sagittalCut: p.sagittalCut,
+        isolatedBoneId: p.isolatedBoneId,
+        ghostMode: p.ghostMode,
+        planes,
+      });
     }
 
     if (r.renderer) {
@@ -678,9 +693,20 @@ export default function SkullViewer3D({
         skullRoot.add(internalAnatomy.craniumInternal);
         jawPivot.add(internalAnatomy.jawInternal);
 
+        // 4. Mount Surface-Snapped 3D Anatomical Foramen Depth Apertures
+        skullRoot.updateMatrixWorld(true);
+        const foramenApertures = buildForamenApertures({
+          cranialMeshes,
+          mandibleMesh,
+          jawPivotOffset: UNIFIED_TMJ_PIVOT,
+        });
+        skullRoot.add(foramenApertures.craniumGroup);
+        jawPivot.add(foramenApertures.jawGroup);
+
         sceneRefs.current.cranialMeshes = cranialMeshes;
         sceneRefs.current.mandibleMesh = mandibleMesh;
         sceneRefs.current.internalAnatomy = internalAnatomy;
+        sceneRefs.current.foramenApertures = foramenApertures;
         repaintColors(null);
         syncVisibility();
         renderer.shadowMap.needsUpdate = true;
@@ -1188,6 +1214,7 @@ export default function SkullViewer3D({
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       controls.dispose();
       sceneRefs.current.internalAnatomy?.dispose();
+      sceneRefs.current.foramenApertures?.dispose();
       gtaoPass.dispose();
       outputPass.dispose();
       msaaTarget.dispose();
@@ -1214,6 +1241,7 @@ export default function SkullViewer3D({
     customModelUrl,
     showInternal,
     ghostMode,
+    explodeAmount,
   ]);
 
   useEffect(() => {

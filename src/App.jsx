@@ -288,7 +288,7 @@ export default function App() {
     } else if (f.region === 'orbital' || f.region === 'cranial_base') {
       setHideZygomatic(true);
       setHideMandible(true);
-    } else if (f.region === 'palatal') {
+    } else if (f.region === 'palatal' || f.id === 'f_hypoglossal' || f.id === 'f_jugular') {
       setHideMandible(true);
     } else if (f.attachedToJaw) {
       setHideMandible(false);
